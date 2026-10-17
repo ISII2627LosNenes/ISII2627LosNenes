@@ -87,6 +87,29 @@ namespace AppForSEII.API.Controllers
 
             return Ok(libros);
             }
-            
+
+            [HttpGet]
+            [Route("[action]")]
+            [ProducesResponseType(typeof(IList<LibroParaReponerDTO>), (int)HttpStatusCode.OK)]
+            [ProducesResponseType(typeof(ValidationProblemDetails), (int)HttpStatusCode.BadRequest)]
+            public async Task<ActionResult> GetLibrosParaReponer(string? genero, string? autor)
+            {
+                IList<LibroParaReponerDTO> libros = await _context.Libro
+                .Include(l => l.Genero)
+                .Where(l => l.Stock == 0 
+                         && (genero == null || l.Genero.Nombre.Equals(genero))
+                         && (autor == null || l.Autor.Contains(autor)))
+                .OrderBy(l => l.Titulo)
+                .Select(l => new LibroParaReponerDTO(
+                    l.Id,
+                    l.Titulo,
+                    l.Autor,
+                    l.FechaLanzamiento,
+                    l.Genero.Nombre,
+                    l.PrecioReposicion
+                ))
+                .ToListAsync();
+                return Ok(libros);
+            }
     }
 }
