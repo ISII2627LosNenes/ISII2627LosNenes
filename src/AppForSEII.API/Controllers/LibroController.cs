@@ -111,5 +111,33 @@ namespace AppForSEII.API.Controllers
                 .ToListAsync();
                 return Ok(libros);
             }
+
+        [HttpGet]
+        [Route("[action]")]
+            [ProducesResponseType(typeof(IList<LibroParaSubastarDTO>), (int)HttpStatusCode.OK)]
+            [ProducesResponseType(typeof(ValidationProblemDetails), (int)HttpStatusCode.BadRequest)]
+            public async Task<ActionResult> GetLibrosParaSubastar(string? genero, decimal? precioMax)
+            {
+                IList<LibroParaSubastarDTO> libros = await _context.Libro
+                .Include(l => l.Genero)
+                .Where(l => l.Stock > 0 
+                         && (genero == null || l.Genero.Nombre.Equals(genero))
+                         && (precioMax == null || l.PrecioInicial <= precioMax))
+                .OrderBy(l => l.Titulo)
+                .Select(l => new LibroParaSubastarDTO(
+                    l.Id,
+                    l.Titulo,
+                    l.TipoLibro,                                    
+                    l.Genero.Nombre,
+                    l.Editorial.Nombre,
+                    l.Autor,
+                    l.PrecioInicial,
+                    l.FechaSubasta,
+                    l.PrecioCompra
+                ))
+                .ToListAsync();
+                return Ok(libros);
+            }   
+
     }
 }
