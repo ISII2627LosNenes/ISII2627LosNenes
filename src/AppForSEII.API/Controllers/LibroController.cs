@@ -116,13 +116,13 @@ namespace AppForSEII.API.Controllers
         [Route("[action]")]
             [ProducesResponseType(typeof(IList<LibroParaSubastarDTO>), (int)HttpStatusCode.OK)]
             [ProducesResponseType(typeof(ValidationProblemDetails), (int)HttpStatusCode.BadRequest)]
-            public async Task<ActionResult> GetLibrosParaSubastar(string? genero, decimal? precioMax)
+            public async Task<ActionResult> GetLibrosParaSubastar(string? titulo, string? editorial)
             {
                 IList<LibroParaSubastarDTO> libros = await _context.Libro
                 .Include(l => l.Genero)
                 .Where(l => l.Stock > 0 
-                         && (genero == null || l.Genero.Nombre.Equals(genero))
-                         && (precioMax == null || l.PrecioInicial <= precioMax))
+                         && (titulo == null || l.Titulo.Contains(titulo))
+                         && (editorial == null || l.Editorial.Nombre.Equals(editorial)))
                 .OrderBy(l => l.Titulo)
                 .Select(l => new LibroParaSubastarDTO(
                     l.Id,
