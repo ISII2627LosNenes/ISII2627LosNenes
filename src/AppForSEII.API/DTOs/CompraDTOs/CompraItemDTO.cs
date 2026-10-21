@@ -16,6 +16,9 @@ namespace AppForSEII.API.DTOs.CompraDTOs
         public string Titulo { get; set; }
         public string Genero { get; set; }
         public string Editorial { get; set; }
+
+        [Required]
+        [Range(1, int.MaxValue, ErrorMessage = "La cantidad debe ser 1 o mayor")]
         public int Cantidad { get; set; }
         
         [DataType(System.ComponentModel.DataAnnotations.DataType.Currency)]
