@@ -115,6 +115,7 @@ namespace AppForSEII.API.Data {
                     PrecioCompra = 19.99m,
                     Stock = 50,
                     PrecioPuja = 5.00m,
+                    PrecioReposicion = 25.00m,
                     GeneroId = generos[0].Id,    
                     EditorialId = editoriales[1].Id,
                     FechaSubasta = new DateTime(2024, 6, 15) 
@@ -129,6 +130,7 @@ namespace AppForSEII.API.Data {
                     CalificacionMedia = 5,
                     FechaLanzamiento = new DateTime(1954, 7, 29),
                     PrecioCompra = 35.50m,
+                    PrecioReposicion = 40.00m,
                     Stock = 25,
                     PrecioPuja = 10.00m,
                     GeneroId = generos[1].Id,    
