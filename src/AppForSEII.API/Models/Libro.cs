@@ -9,7 +9,7 @@ namespace AppForSEII.API.Models
             ReposicionItems = new List<ReposicionItem>();
             SubastaItems = new List<SubastaItem>();
         }
-        public Libro(int id, Genero genero, int generoId, Editorial editorial, int editorialId, string titulo, string tipoLibro, string autor, int calificacionMedia,DateTime fechaSubasta , DateTime fechaLanzamiento, decimal precioCompra, decimal precioReposicion, int stock,decimal precioSubasta , IList<CompraItem> compraItems, IList<ResenaItem> resenaItems, IList<SubastaItem> subastaItems, IList<ReposicionItem> reposicionItems)
+        public Libro(int id, Genero genero, int generoId, Editorial editorial, int editorialId, string titulo, string tipoLibro, string autor, int calificacionMedia,DateTime fechaSubasta , DateTime fechaLanzamiento, decimal precioCompra, decimal precioReposicion, int stock , IList<CompraItem> compraItems, IList<ResenaItem> resenaItems, IList<SubastaItem> subastaItems, IList<ReposicionItem> reposicionItems)
         {
             Id = id;
             Titulo = titulo;
@@ -25,7 +25,7 @@ namespace AppForSEII.API.Models
             PrecioCompra = precioCompra;
             PrecioReposicion=precioReposicion;
             Stock = stock;
-            PrecioSubasta = precioSubasta;
+            
             CompraItems = compraItems;
             ResenaItems = resenaItems;
             SubastaItems = subastaItems;
@@ -74,9 +74,6 @@ namespace AppForSEII.API.Models
         [Required(ErrorMessage = "La editorial es obligatoria.")]
         public Editorial Editorial { get; set; }
         public int EditorialId { get; set; }
-
-    [DataType(System.ComponentModel.DataAnnotations.DataType.Currency)]
-        public decimal PrecioSubasta { get; set; }
 
         public IList<CompraItem> CompraItems { get; set; } = new List<CompraItem>();
 

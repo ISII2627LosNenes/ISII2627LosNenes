@@ -116,7 +116,6 @@ namespace AppForSEII.API.Data {
                     Stock = 50,
                     GeneroId = generos[0].Id,    
                     EditorialId = editoriales[1].Id,
-                    PrecioInicial = 15.00m,
                     FechaSubasta = new DateTime(2024, 6, 15) 
                 };
                 dbcontext.Libro.Add(libro1);
@@ -132,7 +131,6 @@ namespace AppForSEII.API.Data {
                     Stock = 25,
                     GeneroId = generos[1].Id,    
                     EditorialId = editoriales[0].Id, 
-                    PrecioInicial = 30.00m,
                     FechaSubasta = new DateTime(2024, 7, 1)
 
                 };
