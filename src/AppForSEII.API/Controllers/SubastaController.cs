@@ -32,16 +32,16 @@ namespace AppForSEII.API.Controllers
                     .ThenInclude(si => si.Libro) 
                         .ThenInclude(libro => libro.Genero) 
                 .Include (s => s.Cliente) 
-             .Select(s => new SubastaDetailDTO(
-                    s.Id,                                     // 1. int id
-                    s.Cliente.Name,                           // 2. string nombre
-                    s.Cliente.Surname,                        // 3. string apellidos
-                    Convert.ToInt32(s.Cliente.PhoneNumber),   // 4. int telefono
-                    s.PrecioSubasta,                          // 5. decimal precio
-                    s.FechaSubasta,                           // 6. DateTime fecha
-                    s.Descripcion,                            // 7. string descripcion
-                    s.SubastaItems                            // 8. IList items
-                        .Select(si => new SubastaItemDTO(
+             .Select(s => new SubastaDetailDTO( // Crear un SubastaDetailDTO para cada Subasta
+                    s.Id,                                     
+                    s.Cliente.Name,                         
+                    s.Cliente.Surname,                        
+                    Convert.ToInt32(s.Cliente.PhoneNumber),   
+                    s.PrecioSubasta,                          
+                    s.FechaSubasta,                          
+                    s.Descripcion,                           
+                    s.SubastaItems                           
+                        .Select(si => new SubastaItemDTO( // Crear un SubastaItemDTO para cada SubastaItem
                                 si.Libro.Id,
                                 si.Descripcion, 
                                 si.PrecioPuja,
