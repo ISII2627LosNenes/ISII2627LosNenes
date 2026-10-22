@@ -7,20 +7,21 @@ namespace AppForSEII.API.Models
             CompraItems = new List<CompraItem>();
         }
 
-        public Compra(int id, DateTime fechaCompra, IList <CompraItem> compraItems, string codigoDescuento, ApplicationUser cliente, MetodoPago metodoPago) :
-         this(fechaCompra, compraItems, codigoDescuento, cliente, metodoPago)
+        public Compra(int id, DateTime fechaCompra, IList <CompraItem> compraItems, string codigoDescuento, ApplicationUser cliente, MetodoPago metodoPago, string direccion) :
+         this(fechaCompra, compraItems, codigoDescuento, cliente, metodoPago, direccion)
         {
             Id = id;
         }
 
 
-        public Compra(DateTime fechaCompra, IList <CompraItem> compraItems, string codigoDescuento, ApplicationUser cliente, MetodoPago metodoPago)
+        public Compra(DateTime fechaCompra, IList <CompraItem> compraItems, string codigoDescuento, ApplicationUser cliente, MetodoPago metodoPago, string direccion)
         {
             PrecioTotal = decimal.Round(compraItems.Sum(ci => ci.Libro.PrecioCompra * ci.Cantidad), 2);
             FechaCompra = fechaCompra;
             CompraItems = compraItems;
             CodigoDescuento = codigoDescuento;
             Cliente = cliente;
+            Direccion = direccion;
 
             MetodoPago = metodoPago;
             MetodoPagoId = metodoPago.Id;
@@ -48,6 +49,9 @@ namespace AppForSEII.API.Models
         [Required(ErrorMessage = "El método de pago es obligatorio.")]
         public MetodoPago MetodoPago { get; set; }
         public int MetodoPagoId { get; set; }
+
+        [Required(ErrorMessage = "La dirección es obligatoria.")]
+        public string Direccion { get; set; }
 
     }
 }
