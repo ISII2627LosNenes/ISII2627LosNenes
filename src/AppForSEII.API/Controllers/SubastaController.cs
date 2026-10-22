@@ -26,30 +26,36 @@ namespace AppForSEII.API.Controllers
         [ProducesResponseType((int)HttpStatusCode.NotFound)]
         public async Task<ActionResult> GetSubastas(int id)
         {
-
             var subasta = await _context.Subasta
              .Where(s => s.Id == id)
-                 .Include(s => s.SubastaItems) //join table SubastaItems
-                    .ThenInclude(si => si.Libro) //then join table Libros
-                        .ThenInclude(libro => libro.Genero) //then join table Genero
-                .Include (s => s.Cliente) //join table Cliente
-             .Select(s => new SubastaDetailDTO(s.Id, s.FechaSubasta, s.PrecioSubasta, 
-                    s.Cliente.Name, s.Cliente.Surname, 
-                    s.Cliente.Telefono, s.MetodoPagoID, 
-                    string.Empty, 
-                    s.SubastaItems
-                        .Select(si => new SubastaItemDTO(si.Libro.Id,
-                                si.Descripcion, si.PrecioPuja,
-                                si.Libro.Titulo, si.Libro.Genero.ToString())).ToList<SubastaItemDTO>()))
+                 .Include(s => s.SubastaItems) 
+                    .ThenInclude(si => si.Libro) 
+                        .ThenInclude(libro => libro.Genero) 
+                .Include (s => s.Cliente) 
+             .Select(s => new SubastaDetailDTO(
+                    s.Id,                                     // 1. int id
+                    s.Cliente.Name,                           // 2. string nombre
+                    s.Cliente.Surname,                        // 3. string apellidos
+                    Convert.ToInt32(s.Cliente.PhoneNumber),   // 4. int telefono
+                    s.PrecioSubasta,                          // 5. decimal precio
+                    s.FechaSubasta,                           // 6. DateTime fecha
+                    s.Descripcion,                            // 7. string descripcion
+                    s.SubastaItems                            // 8. IList items
+                        .Select(si => new SubastaItemDTO(
+                                si.Libro.Id,
+                                si.Descripcion, 
+                                si.PrecioPuja,
+                                si.Libro.Titulo, 
+                                si.Libro.Genero.ToString()
+                        )).ToList()
+             ))
              .FirstOrDefaultAsync();
-
 
             if (subasta == null)
             {
                 _logger.LogError($"Error: Subasta with id {id} does not exist");
                 return NotFound();
             }
-
 
             return Ok(subasta);
         }
