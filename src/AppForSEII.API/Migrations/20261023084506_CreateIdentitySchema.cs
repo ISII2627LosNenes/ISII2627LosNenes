@@ -237,6 +237,8 @@ namespace AppForSEII.API.Migrations
                     Autor = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     CalificacionMedia = table.Column<int>(type: "int", nullable: false),
                     FechaLanzamiento = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    FechaSubasta = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    PrecioPuja = table.Column<decimal>(type: "decimal(10,2)", precision: 10, scale: 2, nullable: false),
                     PrecioCompra = table.Column<decimal>(type: "decimal(10,2)", precision: 10, scale: 2, nullable: false),
                     PrecioReposicion = table.Column<decimal>(type: "decimal(10,2)", precision: 10, scale: 2, nullable: false),
                     Stock = table.Column<int>(type: "int", nullable: false),
@@ -270,7 +272,8 @@ namespace AppForSEII.API.Migrations
                     PrecioTotal = table.Column<decimal>(type: "decimal(10,2)", precision: 10, scale: 2, nullable: false),
                     CodigoDescuento = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true),
                     ClienteId = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    MetodoPagoId = table.Column<int>(type: "int", nullable: false)
+                    MetodoPagoId = table.Column<int>(type: "int", nullable: false),
+                    Direccion = table.Column<string>(type: "nvarchar(max)", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -331,6 +334,7 @@ namespace AppForSEII.API.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     FechaSubasta = table.Column<DateTime>(type: "datetime2", nullable: false),
                     PrecioSubasta = table.Column<decimal>(type: "decimal(5,2)", precision: 5, scale: 2, nullable: false),
+                    Descripcion = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     MetodoPagoID = table.Column<int>(type: "int", nullable: false),
                     ClienteId = table.Column<string>(type: "nvarchar(450)", nullable: false)
                 },
