@@ -9,7 +9,7 @@ namespace AppForSEII.API.Models
             ReposicionItems = new List<ReposicionItem>();
             SubastaItems = new List<SubastaItem>();
         }
-        public Libro(int id, Genero genero, int generoId, Editorial editorial, int editorialId, string titulo, string tipoLibro, string autor, int calificacionMedia,DateTime fechaSubasta , DateTime fechaLanzamiento, decimal precioCompra, decimal precioReposicion, int stock,decimal precioInicial , IList<CompraItem> compraItems, IList<ResenaItem> resenaItems, IList<SubastaItem> subastaItems, IList<ReposicionItem> reposicionItems)
+        public Libro(int id, Genero genero, int generoId, Editorial editorial, int editorialId, string titulo, string tipoLibro, string autor, int calificacionMedia,DateTime fechaSubasta , DateTime fechaLanzamiento, decimal precioCompra,decimal precioPuja ,decimal precioReposicion, int stock , IList<CompraItem> compraItems, IList<ResenaItem> resenaItems, IList<SubastaItem> subastaItems, IList<ReposicionItem> reposicionItems)
         {
             Id = id;
             Titulo = titulo;
@@ -22,10 +22,10 @@ namespace AppForSEII.API.Models
             CalificacionMedia = calificacionMedia;
             FechaSubasta = fechaSubasta;
             FechaLanzamiento = fechaLanzamiento;
-            PrecioCompra = precioCompra;
+            PrecioPuja = precioPuja;
             PrecioReposicion=precioReposicion;
             Stock = stock;
-            PrecioInicial = precioInicial;
+            PrecioCompra = precioCompra;
             CompraItems = compraItems;
             ResenaItems = resenaItems;
             SubastaItems = subastaItems;
@@ -58,6 +58,9 @@ namespace AppForSEII.API.Models
         public DateTime FechaSubasta{get;set;}
 
         [Precision(10, 2)]
+        public decimal PrecioPuja { get; set; }
+
+         [Precision(10, 2)]
         public decimal PrecioCompra { get; set; }
 
         [Precision(10, 2)]
@@ -74,9 +77,6 @@ namespace AppForSEII.API.Models
         [Required(ErrorMessage = "La editorial es obligatoria.")]
         public Editorial Editorial { get; set; }
         public int EditorialId { get; set; }
-
-    [DataType(System.ComponentModel.DataAnnotations.DataType.Currency)]
-        public decimal PrecioInicial { get; set; }
 
         public IList<CompraItem> CompraItems { get; set; } = new List<CompraItem>();
 

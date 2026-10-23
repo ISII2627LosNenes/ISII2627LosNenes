@@ -114,9 +114,10 @@ namespace AppForSEII.API.Data {
                     FechaLanzamiento = new DateTime(1965, 8, 1),
                     PrecioCompra = 19.99m,
                     Stock = 50,
+                    PrecioPuja = 5.00m,
+                    PrecioReposicion = 25.00m,
                     GeneroId = generos[0].Id,    
                     EditorialId = editoriales[1].Id,
-                    PrecioInicial = 15.00m,
                     FechaSubasta = new DateTime(2024, 6, 15) 
                 };
                 dbcontext.Libro.Add(libro1);
@@ -129,10 +130,11 @@ namespace AppForSEII.API.Data {
                     CalificacionMedia = 5,
                     FechaLanzamiento = new DateTime(1954, 7, 29),
                     PrecioCompra = 35.50m,
+                    PrecioReposicion = 40.00m,
                     Stock = 25,
+                    PrecioPuja = 10.00m,
                     GeneroId = generos[1].Id,    
                     EditorialId = editoriales[0].Id, 
-                    PrecioInicial = 30.00m,
                     FechaSubasta = new DateTime(2024, 7, 1)
 
                 };

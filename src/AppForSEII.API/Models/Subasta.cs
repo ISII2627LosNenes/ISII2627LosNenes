@@ -8,7 +8,7 @@ namespace AppForSEII.API.Models
             SubastaItems = new List<SubastaItem>();
         }
 
-        public Subasta(int id, DateTime fechasubasta, decimal precio, IList<SubastaItem> subastaItems, MetodoPago metodopago, ApplicationUser cliente)
+        public Subasta(int id, DateTime fechasubasta, decimal precio, IList<SubastaItem> subastaItems, MetodoPago metodopago, ApplicationUser cliente, string? descripcion)
         {
             Id = id;
             FechaSubasta = fechasubasta;
@@ -17,7 +17,7 @@ namespace AppForSEII.API.Models
             MetodoPago = metodopago;
             Cliente = cliente;
             MetodoPagoID = metodopago.Id;
-
+            Descripcion = descripcion;
 
         }
         [Key]
@@ -37,6 +37,9 @@ namespace AppForSEII.API.Models
 
         [Required(ErrorMessage = "El método de pago es obligatorio")]
         public MetodoPago MetodoPago { get; set; }
+
+          [StringLength(100, MinimumLength = 20, ErrorMessage = "La descripción debe tener entre 20 y 100 caracteres.")]
+        public string? Descripcion { get; set; }
 
         public int MetodoPagoID { get; set; }
 

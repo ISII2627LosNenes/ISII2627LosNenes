@@ -15,10 +15,13 @@ public class ApplicationUser : IdentityUser
         Surname = surname;
         UserName = userName;
         Email = userName;
+       
     }
 
     [StringLength(50)]
     public string? Name {get;set;}
+
+    
 
     [StringLength(50)]
     public string? Surname {get;set;}

@@ -50,6 +50,7 @@ namespace AppForSEII.API.Controllers
                     l.CalificacionMedia,
                     l.FechaLanzamiento,
                     l.PrecioCompra
+                  
                 ))
                 // Ejecuta la consulta de forma asíncrona y guarda el resultado en una lista
                 .ToListAsync();
@@ -128,12 +129,8 @@ namespace AppForSEII.API.Controllers
                     l.Id,
                     l.Titulo,
                     l.TipoLibro,                                    
-                    l.Genero.Nombre,
                     l.Editorial.Nombre,
-                    l.Autor,
-                    l.PrecioInicial,
-                    l.FechaSubasta,
-                    l.PrecioCompra
+                    l.Autor
                 ))
                 .ToListAsync();
                 return Ok(libros);
