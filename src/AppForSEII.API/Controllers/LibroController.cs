@@ -74,7 +74,7 @@ namespace AppForSEII.API.Controllers
                 //Lo filtramos por stock>0 siempre, por el género y que el precio sea menor o igual al indicado como máximo
                 .Where(l => l.Stock > 0 
                          && (genero == null || l.Genero.Nombre.Equals(genero))
-                         && (precioMax == null || l.PrecioPuja <= precioMax))
+                         && (precioMax == null || l.PrecioCompra <= precioMax))
                 .OrderBy(l => l.Titulo)
                 .Select(l => new LibroParaComprarDTO(
                     l.Id,
