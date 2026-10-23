@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace AppForSEII.API.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261008152122_CreateIdentitySchema")]
+    [Migration("20261023084506_CreateIdentitySchema")]
     partial class CreateIdentitySchema
     {
         /// <inheritdoc />
@@ -114,6 +114,10 @@ namespace AppForSEII.API.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
+                    b.Property<string>("Direccion")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("FechaCompra")
                         .HasColumnType("datetime2");
 
@@ -206,10 +210,17 @@ namespace AppForSEII.API.Migrations
                     b.Property<DateTime>("FechaLanzamiento")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime>("FechaSubasta")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("GeneroId")
                         .HasColumnType("int");
 
                     b.Property<decimal>("PrecioCompra")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal>("PrecioPuja")
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
 
@@ -408,6 +419,10 @@ namespace AppForSEII.API.Migrations
                     b.Property<string>("ClienteId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Descripcion")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<DateTime>("FechaSubasta")
                         .HasColumnType("datetime2");
