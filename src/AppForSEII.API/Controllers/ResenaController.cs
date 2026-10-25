@@ -73,9 +73,10 @@ namespace AppForSEII.API.Controllers
               var idLibros = resenaForCreate.ResenaItems.Select(ri => ri.LibroId).ToList(); //obtengo los ids de los libros que el usuario quiere reseñar
 
               var libros = await _context.Libro.Where(l => idLibros.Contains(l.Id)).ToListAsync(); //busco los libros en la base de datos y los guardo en una lista
-
-              Resena resena = new Resena(
-                DateTime.Now,
+              
+              // Creo el objeto Reseña que es el que se guardara en la BD 
+              Resena resena = new Resena(  
+                DateTime.Now,   //como pone que tiene que tener una fecha, pongo la fecha a la hora de crearse
                 resenaForCreate.Titulo,
                 new List<ResenaItem>(),
                 user,
@@ -85,38 +86,50 @@ namespace AppForSEII.API.Controllers
                 resenaForCreate.TelefonoUsuario   
                 );
 
+
+                // 4. CREACIÓN DE LOS ÍTEMS (RESEÑAS INDIVIDUALES)
                 foreach (var item in resenaForCreate.ResenaItems)
                 {
-                  Libro? libro = libros.FirstOrDefault(m=> m.Titulo == item.Titulo);
-
+                  // Busca si el libro solicitado en el DTO realmente se descargó de la base de datos 
+                  Libro? libro = libros.FirstOrDefault(m=> m.Id == item.LibroId);
+                  
                   if (libro == null)
                   {
-                    ModelState.AddModelError("ResenaITems", $"Error! Movie titled '{item.Titulo}' is not available...");
+                    ModelState.AddModelError("ResenaITems", $"Error! Movie titled '{item.LibroId}' is not available...");
                   }
                   else
                   {
+                      // Si el libro es válido, crea la entidad intermedia 'ResenaItem' vinculando las calificaciones y descripciones a la Reseña principal.
                       resena.ResenaItems.Add(new ResenaItem(item.Calificacion, item.Descripcion, libro.Id, libro, resena, resena.Id));                 
                   }
                 }
 
+                //INSERCIÓN EN LA BASE DE DATOS
+
+                // Avisa al contexto de Entity Framework que debe rastrear esta nueva entidad para insertarla.  
+                 _context.Add(resena);
 
                 try {
-                //we store in the database both rental and its rentalitems
+              
                 await _context.SaveChangesAsync();
                 }
                 catch (Exception ex) {
                     _logger.LogError(ex.Message);
-                    ModelState.AddModelError("Rental", $"Error! There was an error while saving your rental, plese, try again later");
+                    ModelState.AddModelError("Resena", $"Error al guardar la reseña en la base de datos. Inténtelo más tarde.");
                     return Conflict("Error" + ex.Message);
 
                 }
 
 
+                // FORMATEO DE LA RESPUESTA
+                // Crea el DTO de salida empaquetando los datos finales, usando el nuevo 'resena.Id' que SQL Server acaba de autogenerar.
                 var ResenaDetail = new ResenaDetailDTO(resenaForCreate.ResenaItems,
                 resena.NombreCliente,resena.ApellidoCliente, resena.DireccionCliente,
                 resena.TelefonoCliente, resena.Titulo, resena.Id, resena.Fecharesena);
 
-                return CreatedAtAction("GetResena", new{id = resena.Id}, ResenaDetail);
+
+                // Devuelve un código HTTP 201 (Created), incluyendo el DTO con los datos y la cabecera 'Location' apuntando al método GET.
+                return CreatedAtAction("GetDetailsForResenas", new { id = resena.Id }, ResenaDetail);
             }
       
     }
