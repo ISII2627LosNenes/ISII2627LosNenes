@@ -46,5 +46,78 @@ namespace AppForSEII.API.Controllers
                 return Ok(resena);  //devuelvo 200 y la reseña encontrada
                    
             }
+
+            [HttpPost] // Define que este método responde a peticiones HTTP POST
+            [Route("[action]")]
+            [ProducesResponseType(typeof(ResenaDetailDTO), (int)HttpStatusCode.Created)] // Si tiene éxito, devuelve un 201 y el DTO
+            [ProducesResponseType(typeof(ValidationProblemDetails), (int)HttpStatusCode.BadRequest)] // Si el usuario comete un error, devuelve un 400
+            [ProducesResponseType(typeof(string), (int)HttpStatusCode.Conflict)] //Si la base de datos falla, devuelve un 409
+            public async Task<ActionResult> CreateResena(ResenaForCreateDTO resenaForCreate)
+            {
+              // Verifica que en la lista al menos tengamos un libro a reseñar.
+              if(resenaForCreate.ResenaItems.Count == 0)
+              {
+                 ModelState.AddModelError("ResenaItems", "Error! You must include at least one book to be reviewed");
+              }
+
+              //Compruebo que el usuario exista en la base de datos, si no existe devuelvo un error 400 y un mensaje de error en el log
+              var user = _context.ApplicationUsers.FirstOrDefault(au => au.UserName == resenaForCreate.NombreUsuario);
+              
+              if (user == null)
+                ModelState.AddModelError("RentalApplicationUser", "Error! UserName is not registered");
+              
+              // Si alguna validación anterior falló, corta la ejecución y devuelve los errores al cliente
+              if (ModelState.ErrorCount > 0)
+                return BadRequest(new ValidationProblemDetails(ModelState));
+
+              var idLibros = resenaForCreate.ResenaItems.Select(ri => ri.LibroId).ToList(); //obtengo los ids de los libros que el usuario quiere reseñar
+
+              var libros = await _context.Libro.Where(l => idLibros.Contains(l.Id)).ToListAsync(); //busco los libros en la base de datos y los guardo en una lista
+
+              Resena resena = new Resena(
+                DateTime.Now,
+                resenaForCreate.Titulo,
+                new List<ResenaItem>(),
+                user,
+                resenaForCreate.NombreUsuario,
+                resenaForCreate.ApellidoUsuario,
+                resenaForCreate.DireccionUsuario,
+                resenaForCreate.TelefonoUsuario   
+                );
+
+                foreach (var item in resenaForCreate.ResenaItems)
+                {
+                  Libro? libro = libros.FirstOrDefault(m=> m.Titulo == item.Titulo);
+
+                  if (libro == null)
+                  {
+                    ModelState.AddModelError("ResenaITems", $"Error! Movie titled '{item.Titulo}' is not available...");
+                  }
+                  else
+                  {
+                      resena.ResenaItems.Add(new ResenaItem(item.Calificacion, item.Descripcion, libro.Id, libro, resena, resena.Id));                 
+                  }
+                }
+
+
+                try {
+                //we store in the database both rental and its rentalitems
+                await _context.SaveChangesAsync();
+                }
+                catch (Exception ex) {
+                    _logger.LogError(ex.Message);
+                    ModelState.AddModelError("Rental", $"Error! There was an error while saving your rental, plese, try again later");
+                    return Conflict("Error" + ex.Message);
+
+                }
+
+
+                var ResenaDetail = new ResenaDetailDTO(resenaForCreate.ResenaItems,
+                resena.NombreCliente,resena.ApellidoCliente, resena.DireccionCliente,
+                resena.TelefonoCliente, resena.Titulo, resena.Id, resena.Fecharesena);
+
+                return CreatedAtAction("GetResena", new{id = resena.Id}, ResenaDetail);
+            }
+      
     }
 }
