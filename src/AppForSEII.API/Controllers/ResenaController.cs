@@ -46,5 +46,99 @@ namespace AppForSEII.API.Controllers
                 return Ok(resena);  //devuelvo 200 y la reseña encontrada
                    
             }
+
+            [HttpPost] // Define que este método responde a peticiones HTTP POST
+            [Route("[action]")]
+            [ProducesResponseType(typeof(ResenaDetailDTO), (int)HttpStatusCode.Created)] // Si tiene éxito, devuelve un 201 y el DTO
+            [ProducesResponseType(typeof(ValidationProblemDetails), (int)HttpStatusCode.BadRequest)] // Si el usuario comete un error, devuelve un 400
+            [ProducesResponseType(typeof(string), (int)HttpStatusCode.Conflict)] //Si la base de datos falla, devuelve un 409
+            public async Task<ActionResult> CreateResena(ResenaForCreateDTO resenaForCreate) //recibe la reseña en forma de DTO (que le llega de la API o de la web)
+            {
+              // 1. Validaciones del uso 
+              
+              // No tengo libros en el DTO de entrada (no se ha seleccionado nada en la API o en la WEB)
+              if(resenaForCreate.ResenaItems.Count == 0)
+              {
+                 ModelState.AddModelError("ResenaItems", "Error! You must include at least one book to be reviewed"); // registro el problema
+              }
+
+              //Compruebo que el usuario exista en la base de datos, si no existe devuelvo un error 400 y un mensaje de error en el log
+              var user = _context.ApplicationUsers.FirstOrDefault(au => au.UserName == resenaForCreate.NombreUsuario); //busco el usuario
+              
+              if (user == null)  //compruebo qu este registrado
+                ModelState.AddModelError("RentalApplicationUser", "Error! UserName is not registered");
+              
+              // Si alguna validación anterior falló, corta la ejecución y devuelve los errores al cliente (TODOS LOS QUE ENCONTRE)
+              if (ModelState.ErrorCount > 0)
+                return BadRequest(new ValidationProblemDetails(ModelState));  
+
+              var idLibros = resenaForCreate.ResenaItems.Select(ri => ri.LibroId).ToList(); //obtengo los ids de los libros que el usuario quiere reseñar
+
+              var libros = await _context.Libro.Where(l => idLibros.Contains(l.Id)).ToListAsync(); //busco los libros en la base de datos y los guardo en una lista
+              
+              // Creo el objeto Reseña que es el que se guardara en la BD 
+              Resena resena = new Resena(  
+                DateTime.Now,   //como pone que tiene que tener una fecha, pongo la fecha a la hora de crearse
+                resenaForCreate.Titulo,
+                new List<ResenaItem>(),
+                user,
+                resenaForCreate.NombreUsuario,
+                resenaForCreate.ApellidoUsuario,
+                resenaForCreate.DireccionUsuario,
+                resenaForCreate.TelefonoUsuario   
+                );
+
+
+                // 4. CREACIÓN DE LOS ÍTEMS (RESEÑAS INDIVIDUALES)
+                //recorre cada pelicula solicitada para reseñar. (por cada pelicula solicitada, verifica si lo tengno en la BD, si no esta error)
+                foreach (var item in resenaForCreate.ResenaItems)
+                {
+                  // Busca si el libro solicitado en el DTO realmente se descargó de la base de datos 
+                  Libro? libro = libros.FirstOrDefault(m=> m.Id == item.LibroId);
+                  
+                  if (libro == null)
+                  {
+                    ModelState.AddModelError("ResenaITems", $"Error! Libro titled '{item.LibroId}' is not available...");
+                  }
+                  else
+                  {
+                      // Si el libro es válido, crea la entidad intermedia 'ResenaItem' vinculando las calificaciones y descripciones a la Reseña principal.
+                      resena.ResenaItems.Add(new ResenaItem(item.Calificacion, item.Descripcion, libro.Id, libro, resena, resena.Id));                 
+                  }
+                }
+
+                if(ModelState.ErrorCount > 0)
+                {
+                  return BadRequest(new ValidationProblemDetails(ModelState));
+                }
+
+                //INSERCIÓN EN LA BASE DE DATOS
+
+                // Añade la reseña a la variable vontext que conceta con la BD 
+                 _context.Add(resena);
+
+                try {
+                await _context.SaveChangesAsync();  //aqui es cuando insertamos en BDA
+                }
+                catch (Exception ex) {
+                    _logger.LogError(ex.Message);
+                    ModelState.AddModelError("Resena", $"Error al guardar la reseña en la base de datos. Inténtelo más tarde.");
+                    return Conflict("Error" + ex.Message);
+
+                }
+
+
+                // FORMATEO DE LA RESPUESTA
+                // Crea el DTO de salida empaquetando los datos finales, usando el nuevo 'resena.Id' que SQL Server acaba de autogenerar.
+                var ResenaDetail = new ResenaDetailDTO(resenaForCreate.ResenaItems,
+                resena.NombreCliente,resena.ApellidoCliente, resena.DireccionCliente,
+                resena.TelefonoCliente, resena.Titulo, resena.Id, resena.Fecharesena);
+
+
+                // Devuelve un código HTTP 201 (Created), incluyendo el DTO con los datos y la cabecera 'Location' apuntando al método GET.
+                return CreatedAtAction("GetDetailsForResenas", new { id = resena.Id }, ResenaDetail);
+                //El string es el nombre de la función del details
+            }
+      
     }
 }

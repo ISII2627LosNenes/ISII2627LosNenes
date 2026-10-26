@@ -18,6 +18,19 @@ namespace AppForSEII.API.Models
             DireccionCliente = direccionCliente;
             TelefonoCliente = telefonoCliente;
         }
+
+        public Resena(DateTime fecharesena, string titulo, IList<ResenaItem> resenaItems, ApplicationUser cliente, string nombreCliente, string apellidoCliente, string direccionCliente, string telefonoCliente)
+        {
+            Fecharesena = fecharesena;
+            Titulo = titulo;
+            ResenaItems = resenaItems;
+            Cliente = cliente;
+            NombreCliente = nombreCliente;
+            ApellidoCliente = apellidoCliente;
+            DireccionCliente = direccionCliente;
+            TelefonoCliente = telefonoCliente;
+        }
+
         [Key]
         public int Id{get;set;}
 
