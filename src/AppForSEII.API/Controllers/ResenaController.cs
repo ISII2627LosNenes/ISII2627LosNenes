@@ -52,23 +52,25 @@ namespace AppForSEII.API.Controllers
             [ProducesResponseType(typeof(ResenaDetailDTO), (int)HttpStatusCode.Created)] // Si tiene éxito, devuelve un 201 y el DTO
             [ProducesResponseType(typeof(ValidationProblemDetails), (int)HttpStatusCode.BadRequest)] // Si el usuario comete un error, devuelve un 400
             [ProducesResponseType(typeof(string), (int)HttpStatusCode.Conflict)] //Si la base de datos falla, devuelve un 409
-            public async Task<ActionResult> CreateResena(ResenaForCreateDTO resenaForCreate)
+            public async Task<ActionResult> CreateResena(ResenaForCreateDTO resenaForCreate) //recibe la reseña en forma de DTO (que le llega de la API o de la web)
             {
-              // Verifica que en la lista al menos tengamos un libro a reseñar.
+              // 1. Validaciones del uso 
+              
+              // No tengo libros en el DTO de entrada (no se ha seleccionado nada en la API o en la WEB)
               if(resenaForCreate.ResenaItems.Count == 0)
               {
-                 ModelState.AddModelError("ResenaItems", "Error! You must include at least one book to be reviewed");
+                 ModelState.AddModelError("ResenaItems", "Error! You must include at least one book to be reviewed"); // registro el problema
               }
 
               //Compruebo que el usuario exista en la base de datos, si no existe devuelvo un error 400 y un mensaje de error en el log
-              var user = _context.ApplicationUsers.FirstOrDefault(au => au.UserName == resenaForCreate.NombreUsuario);
+              var user = _context.ApplicationUsers.FirstOrDefault(au => au.UserName == resenaForCreate.NombreUsuario); //busco el usuario
               
-              if (user == null)
+              if (user == null)  //compruebo qu este registrado
                 ModelState.AddModelError("RentalApplicationUser", "Error! UserName is not registered");
               
-              // Si alguna validación anterior falló, corta la ejecución y devuelve los errores al cliente
+              // Si alguna validación anterior falló, corta la ejecución y devuelve los errores al cliente (TODOS LOS QUE ENCONTRE)
               if (ModelState.ErrorCount > 0)
-                return BadRequest(new ValidationProblemDetails(ModelState));
+                return BadRequest(new ValidationProblemDetails(ModelState));  
 
               var idLibros = resenaForCreate.ResenaItems.Select(ri => ri.LibroId).ToList(); //obtengo los ids de los libros que el usuario quiere reseñar
 
@@ -88,6 +90,7 @@ namespace AppForSEII.API.Controllers
 
 
                 // 4. CREACIÓN DE LOS ÍTEMS (RESEÑAS INDIVIDUALES)
+                //recorre cada pelicula solicitada para reseñar. (por cada pelicula solicitada, verifica si lo tengno en la BD, si no esta error)
                 foreach (var item in resenaForCreate.ResenaItems)
                 {
                   // Busca si el libro solicitado en el DTO realmente se descargó de la base de datos 
@@ -95,7 +98,7 @@ namespace AppForSEII.API.Controllers
                   
                   if (libro == null)
                   {
-                    ModelState.AddModelError("ResenaITems", $"Error! Movie titled '{item.LibroId}' is not available...");
+                    ModelState.AddModelError("ResenaITems", $"Error! Libro titled '{item.LibroId}' is not available...");
                   }
                   else
                   {
@@ -104,14 +107,18 @@ namespace AppForSEII.API.Controllers
                   }
                 }
 
+                if(ModelState.ErrorCount > 0)
+                {
+                  return BadRequest(new ValidationProblemDetails(ModelState));
+                }
+
                 //INSERCIÓN EN LA BASE DE DATOS
 
-                // Avisa al contexto de Entity Framework que debe rastrear esta nueva entidad para insertarla.  
+                // Añade la reseña a la variable vontext que conceta con la BD 
                  _context.Add(resena);
 
                 try {
-              
-                await _context.SaveChangesAsync();
+                await _context.SaveChangesAsync();  //aqui es cuando insertamos en BDA
                 }
                 catch (Exception ex) {
                     _logger.LogError(ex.Message);
@@ -130,6 +137,7 @@ namespace AppForSEII.API.Controllers
 
                 // Devuelve un código HTTP 201 (Created), incluyendo el DTO con los datos y la cabecera 'Location' apuntando al método GET.
                 return CreatedAtAction("GetDetailsForResenas", new { id = resena.Id }, ResenaDetail);
+                //El string es el nombre de la función del details
             }
       
     }
