@@ -293,17 +293,9 @@ namespace AppForSEII.API.Data
             var paypal = dbcontext.Paypal.FirstOrDefault();
             var gpay = dbcontext.GooglePay.FirstOrDefault();
 
-            if (admin == null) Console.WriteLine(">>> FALLO: Falta usuaria admin (elena@uclm.es).");
-            if (peter == null) Console.WriteLine(">>> FALLO: Falta usuario peter@uclm.es.");
-            if (laura == null) Console.WriteLine(">>> FALLO: Falta usuaria laura@uclm.es.");
-            if (libros.Count < 4) Console.WriteLine($">>> FALLO: Solo hay {libros.Count} libros (se necesitan 4).");
-            if (visa == null) Console.WriteLine(">>> FALLO: Falta pago Visa.");
-            if (paypal == null) Console.WriteLine(">>> FALLO: Falta pago Paypal.");
-            if (gpay == null) Console.WriteLine(">>> FALLO: Falta pago GooglePay.");
-
+            
             if (admin == null || peter == null || laura == null || libros.Count < 4 || visa == null || paypal == null || gpay == null)
             {
-                Console.WriteLine(">>> ABORTANDO SeedOperaciones: Faltan dependencias previas.");
                 return;
             }
 
@@ -314,7 +306,7 @@ namespace AppForSEII.API.Data
             {
                 var resena1 = new Resena(
                     DateTime.Now.AddDays(-10),
-                    "Obras maestras de ficción",
+                    "Ficción maestra",
                     new List<ResenaItem>(),
                     peter,
                     "Peter",
@@ -327,7 +319,7 @@ namespace AppForSEII.API.Data
 
                 var resena2 = new Resena(
                     DateTime.Now.AddDays(-5),
-                    "Historia muy inmersiva",
+                    "Gran historia",
                     new List<ResenaItem>(),
                     laura,
                     "Laura",
