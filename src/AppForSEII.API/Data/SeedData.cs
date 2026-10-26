@@ -140,6 +140,23 @@ namespace AppForSEII.API.Data {
                 };
                 dbcontext.Libro.Add(libro2);
             }
+            if (dbcontext.Libro.FirstOrDefault(l => l.Titulo == "Patrones de Diseño") == null) {
+                var libroReposicion = new Libro {
+                    Titulo = "Patrones de Diseño",
+                    TipoLibro = "Tapa Dura",
+                    Autor = "Erich Gamma",
+                    CalificacionMedia = 5,
+                    FechaLanzamiento = new DateTime(2026, 10, 26),
+                    PrecioCompra = 45.00m,
+                    PrecioReposicion = 35.50m,
+                    Stock = 0, // CRÍTICO para que el Where(l => l.Stock == 0) lo encuentre
+                    PrecioPuja = 20.00m,
+                    GeneroId = generos[0].Id,    
+                    EditorialId = editoriales[0].Id, 
+                    FechaSubasta = new DateTime(2026, 12, 1)
+                };
+                dbcontext.Libro.Add(libroReposicion);
+            }
 
             dbcontext.SaveChanges();
         }
