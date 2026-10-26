@@ -20,8 +20,8 @@ namespace AppForSEII.API.Models
 
         public int SubastaId { get; set; }
         public int LibroId { get; set; }
-        public Libro Libro { get; set; }
-        public Subasta Subasta { get; set; }
+        public Libro Libro { get; set; } = null!;
+        public Subasta Subasta { get; set; } = null!;
 
         [StringLength(100, MinimumLength = 20, ErrorMessage = "La descripción debe tener entre 20 y 100 caracteres.")]
         public string? Descripcion { get; set; }
