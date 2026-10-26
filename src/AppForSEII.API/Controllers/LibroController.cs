@@ -98,7 +98,7 @@ namespace AppForSEII.API.Controllers
                 IList<LibroParaReponerDTO> libros = await _context.Libro
                 .Include(l => l.Genero)
                 .Where(l => l.Stock == 0 
-                         && (genero == null || l.Genero.Nombre.Equals(genero))
+                         && (genero == null || l.Genero.Nombre.ToLower().Equals(genero.ToLower())) //Esto es mas seguro que el equals, 
                          && (autor == null || l.Autor.Contains(autor)))
                 .OrderBy(l => l.Titulo)
                 .Select(l => new LibroParaReponerDTO(
@@ -106,7 +106,7 @@ namespace AppForSEII.API.Controllers
                     l.Titulo,
                     l.Autor,
                     l.FechaLanzamiento,
-                    l.Genero.Nombre,
+                    l.Genero != null ? l.Genero.Nombre : "Sin género", // Forma segura de leerlo
                     l.PrecioReposicion
                 ))
                 .ToListAsync();
