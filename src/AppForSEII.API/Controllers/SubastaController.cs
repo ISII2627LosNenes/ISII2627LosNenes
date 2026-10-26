@@ -42,11 +42,11 @@ namespace AppForSEII.API.Controllers
                     s.Descripcion,
                     s.SubastaItems
                         .Select(si => new SubastaItemDTO( // Crear un SubastaItemDTO para cada SubastaItem
-                                si.Libro.Id,
-                                si.Descripcion,
-                                si.PrecioPuja,
                                 si.Libro.Titulo,
-                                si.Libro.Genero.ToString()
+                                si.Libro.Autor,
+                                si.Libro.Editorial.Nombre,
+                                si.PrecioPuja,
+                                si.Descripcion
                         )).ToList()
              ))
              .FirstOrDefaultAsync();

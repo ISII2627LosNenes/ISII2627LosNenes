@@ -1,13 +1,13 @@
 namespace AppForSEII.API.Models
 {
-    [PrimaryKey(nameof(SubastaId),nameof(LibroId))]
+    [PrimaryKey(nameof(SubastaId), nameof(LibroId))]
     public class SubastaItem
     {
         public SubastaItem()
         {
             
         }
-        public SubastaItem(Subasta subasta,  string? descripcion, decimal precioPuja, Libro libro)
+        public SubastaItem(Subasta subasta, string? descripcion, decimal precioPuja, Libro libro)
         {
             SubastaId = subasta.Id;
             Descripcion = descripcion;
@@ -16,7 +16,7 @@ namespace AppForSEII.API.Models
             Libro = libro;
             Subasta = subasta;
         }
-     
+
 
         public int SubastaId { get; set; }
         public int LibroId { get; set; }
