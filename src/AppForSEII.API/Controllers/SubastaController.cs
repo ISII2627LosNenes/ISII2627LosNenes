@@ -30,7 +30,7 @@ namespace AppForSEII.API.Controllers
              .Where(s => s.Id == id)
                  .Include(s => s.SubastaItems)
                     .ThenInclude(si => si.Libro)
-                        .ThenInclude(libro => libro.Genero)
+                        .ThenInclude(libro => libro.Editorial)
                 .Include(s => s.Cliente)
              .Select(s => new SubastaDetailDTO( // Crear un SubastaDetailDTO para cada Subasta
                     s.Id,
