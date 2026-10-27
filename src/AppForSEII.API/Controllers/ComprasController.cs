@@ -90,8 +90,8 @@ namespace AppForSEII.API.Controllers
             }
 
             //2. Identificación del usuario:
-            //Como el DTO tiene Nombre y Teléfono, usamos ambos para asegurarnos de que es el mismo.
-            var user = _context.ApplicationUsers.FirstOrDefault(au => au.Name == compraForCreate.NombreCliente && au.PhoneNumber == compraForCreate.Telefono);
+            // Lo buscamos por Nombre y Apellido, y aceptamos el teléfono que haya introducido para el envío.
+            var user = _context.ApplicationUsers.FirstOrDefault(au => au.Name == compraForCreate.NombreCliente && au.Surname == compraForCreate.ApellidosCliente);
 
             if (user == null)
             {
@@ -105,7 +105,9 @@ namespace AppForSEII.API.Controllers
             }
 
             //3. Validar el método de pago
-            var metodoPago = _context.MetodoPago.FirstOrDefault(mp => mp.GetType().Name == compraForCreate.MetodoPago);
+            //Como SQL no entiende GetType(), traemos los métodos a la memoria primero con ToListAsync()
+            var metodosDisponibles = await _context.MetodoPago.ToListAsync();
+            var metodoPago = metodosDisponibles.FirstOrDefault(mp => mp.GetType().Name == compraForCreate.MetodoPago);
             if (metodoPago == null)
             {
                 ModelState.AddModelError("MetodoPago", $"¡Error! El método de pago '{compraForCreate.MetodoPago}' no es válido.");
@@ -190,7 +192,7 @@ namespace AppForSEII.API.Controllers
                 user.Name,
                 user.Surname,
                 nuevaCompra.Direccion,
-                user.PhoneNumber,
+                compraForCreate.Telefono,
                 metodoPago.GetType().Name,
                 nuevaCompra.CodigoDescuento,
                 compraForCreate.LibrosComprados
