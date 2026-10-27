@@ -2,36 +2,38 @@ namespace AppForSEII.API.DTOs.SubastaDTOs
 {
     public class SubastaItemDTO
     {
-        public SubastaItemDTO(int subastaID, string? descripcion , decimal precioPuja, string libroTitulo, string genero)
+        public SubastaItemDTO()
         {
-            SubastaID = subastaID;
-            Descripcion = descripcion;
-            PrecioPuja = precioPuja;
-            LibroTitulo = libroTitulo;
-            Genero = genero;
         }
 
-        public int SubastaID { get; set; }
-        public string? Descripcion { get; set; }
+        public SubastaItemDTO(string libroTitulo, string autor, string editorial, decimal precioPuja, string? descripcion = null)
+        {
+            LibroTitulo = libroTitulo;
+            Autor = autor;
+            Editorial = editorial;
+            PrecioPuja = precioPuja;
+            Descripcion = descripcion;
+        }
+
+        public string LibroTitulo { get; set; } = null!;
+        public string Autor { get; set; } = null!;
+        public string Editorial { get; set; } = null!;
         public decimal PrecioPuja { get; set; }
-
-
-        public string LibroTitulo { get; set; }
-        public string Genero { get; set; }
+        public string? Descripcion { get; set; }
 
         public override bool Equals(object? obj)
         {
             return obj is SubastaItemDTO dTO &&
-                   SubastaID == dTO.SubastaID &&
-                   Descripcion == dTO.Descripcion &&
-                   PrecioPuja == dTO.PrecioPuja &&
                    LibroTitulo == dTO.LibroTitulo &&
-                   Genero == dTO.Genero;
+                   Autor == dTO.Autor &&
+                   Editorial == dTO.Editorial &&
+                   PrecioPuja == dTO.PrecioPuja &&
+                   Descripcion == dTO.Descripcion;
         }
+
         public override int GetHashCode()
         {
-            return HashCode.Combine(SubastaID, Descripcion, PrecioPuja, LibroTitulo, Genero);
+            return HashCode.Combine(LibroTitulo, Autor, Editorial, PrecioPuja, Descripcion);
         }
     }
-
 }

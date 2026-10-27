@@ -9,27 +9,27 @@ namespace AppForSEII.API.DTOs.SubastaDTOs
             SubastaItems = new List<SubastaItemDTO>();
         }
 
-    public SubastaForCreateDTO(string nombreCliente, string apellidosCliente, int telefono, int metodoPago, string descripcion, IList<SubastaItemDTO> subastaItems)
-    {
-    NombreCliente = nombreCliente ?? throw new ArgumentNullException(nameof(nombreCliente));
-    ApellidosCliente = apellidosCliente ?? throw new ArgumentNullException(nameof(apellidosCliente));
-    Telefono = telefono;
-    MetodoPago = metodoPago; 
-    Descripcion = descripcion; 
-    SubastaItems = subastaItems ?? throw new ArgumentNullException(nameof(subastaItems));
-    }
+        public SubastaForCreateDTO(string nombreCliente, string apellidosCliente, int telefono, int metodoPago, string? descripcion, IList<SubastaItemDTO> subastaItems)
+        {
+            NombreCliente = nombreCliente ?? throw new ArgumentNullException(nameof(nombreCliente));
+            ApellidosCliente = apellidosCliente ?? throw new ArgumentNullException(nameof(apellidosCliente));
+            Telefono = telefono;
+            MetodoPago = metodoPago;
+            Descripcion = descripcion;
+            SubastaItems = subastaItems ?? throw new ArgumentNullException(nameof(subastaItems));
+        }
 
         [Required(ErrorMessage = "El nombre del cliente es obligatorio")]
-        public string NombreCliente { get; set; }
+        public string NombreCliente { get; set; } = null!;
 
         [Required(ErrorMessage = "Los apellidos del cliente son obligatorios")]
-        public string ApellidosCliente { get; set; }
+        public string ApellidosCliente { get; set; } = null!;
 
         [Required(ErrorMessage = "El teléfono es obligatorio")]
         public int Telefono { get; set; }
 
         [Required(ErrorMessage = "El método de pago es obligatorio")]
-        public int MetodoPago { get; set; } 
+        public int MetodoPago { get; set; }
 
         [StringLength(100, MinimumLength = 20, ErrorMessage = "La descripción debe tener entre 20 y 100 caracteres")]
         public string? Descripcion { get; set; }
