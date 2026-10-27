@@ -90,8 +90,8 @@ namespace AppForSEII.API.Controllers
             }
 
             //2. Identificación del usuario:
-            //Como el DTO tiene Nombre y Teléfono, usamos ambos para asegurarnos de que es el mismo.
-            var user = _context.ApplicationUsers.FirstOrDefault(au => au.Name == compraForCreate.NombreCliente && au.PhoneNumber == compraForCreate.Telefono);
+            // Lo buscamos por Nombre y Apellido, y aceptamos el teléfono que haya introducido para el envío.
+            var user = _context.ApplicationUsers.FirstOrDefault(au => au.Name == compraForCreate.NombreCliente && au.Surname == compraForCreate.ApellidosCliente);
 
             if (user == null)
             {
