@@ -31,7 +31,9 @@ namespace AppForSEII.API.DTOs.ResenaDTO
         public string TelefonoUsuario { get; set; }
 
         [Required(ErrorMessage = "El título es obligatorio")]
+        [StringLength(20, MinimumLength = 10, ErrorMessage = "El título debe tener entre 10 y 20 caracteres")]
         public string Titulo { get; set; }
+
 
         public override bool Equals(object? obj)
         {

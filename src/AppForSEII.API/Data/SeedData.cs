@@ -328,7 +328,7 @@ namespace AppForSEII.API.Data
                     peter,
                     "Peter",
                     "Jackson",
-                    "Calle Mayor 10, Albacete",
+                    "peter@uclm.es",
                     "611223344"
                 );
                 resena1.ResenaItems.Add(new ResenaItem(5, "Dune es un libro imprescindible, ambientación increíble.", libros[0].Id, libros[0], resena1, 0));
@@ -341,7 +341,7 @@ namespace AppForSEII.API.Data
                     laura,
                     "Laura",
                     "Gómez Pérez",
-                    "Avenida de España 25, Albacete",
+                    "laura@uclm.es",
                     "655443322"
                 );
                 resena2.ResenaItems.Add(new ResenaItem(4, "Ken Follett te atrapa desde el primer capítulo.", libros[2].Id, libros[2], resena2, 0));
@@ -353,7 +353,7 @@ namespace AppForSEII.API.Data
                     peter,
                     "Peter",
                     "Jackson",
-                    "Calle Mayor 10, Albacete",
+                    "peter@uclm.es",
                     "611223344"
                 );
                 resena3.ResenaItems.Add(new ResenaItem(5, "Una atmósfera agobiante y magistral por parte de King.", libros[3].Id, libros[3], resena3, 0));
