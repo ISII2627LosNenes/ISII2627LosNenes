@@ -33,9 +33,10 @@ namespace AppForSEII.API.Controllers
                             ri.Libro.TipoLibro,
                             ri.Libro.Editorial.Nombre,
                             ri.Calificacion,
-                            ri.Descripcion
-                        )).ToList<ResenaItemDTO>(), // El resultado de este sub-select lo convertimos obligatoriamente en una Lista (IList)
-                        r.NombreCliente,r.ApellidoCliente,r.DireccionCliente,r.TelefonoCliente,r.Titulo,r.Id,r.Fecharesena)) //atributos de ResenaDetailDTO
+                            ri.Descripcion,
+                            ri.Libro.PrecioCompra                         
+                        )).ToList<ResenaItemDTO>() // El resultado de este sub-select lo convertimos obligatoriamente en una Lista (IList)
+                        ,r.NombreCliente,r.ApellidoCliente,r.DireccionCliente,r.TelefonoCliente,r.Titulo,r.Id,r.Fecharesena)) //atributos de ResenaDetailDTO
                         .FirstOrDefaultAsync(); //devuelvo el primer elemento que encuentre o null si no encuentra nada
 
                 if (resena == null){  //si no encuentro la reseña devuelvo 404 y un mensaje de error en el log
@@ -49,6 +50,7 @@ namespace AppForSEII.API.Controllers
 
             [HttpPost] // Define que este método responde a peticiones HTTP POST
             [Route("[action]")]
+            // [Authorize(Roles = "Customer")]
             [ProducesResponseType(typeof(ResenaDetailDTO), (int)HttpStatusCode.Created)] // Si tiene éxito, devuelve un 201 y el DTO
             [ProducesResponseType(typeof(ValidationProblemDetails), (int)HttpStatusCode.BadRequest)] // Si el usuario comete un error, devuelve un 400
             [ProducesResponseType(typeof(string), (int)HttpStatusCode.Conflict)] //Si la base de datos falla, devuelve un 409
@@ -59,14 +61,14 @@ namespace AppForSEII.API.Controllers
               // No tengo libros en el DTO de entrada (no se ha seleccionado nada en la API o en la WEB)
               if(resenaForCreate.ResenaItems.Count == 0)
               {
-                 ModelState.AddModelError("ResenaItems", "Error! You must include at least one book to be reviewed"); // registro el problema
+                 ModelState.AddModelError("ResenaItems", "Error! debes incluir al menos un libro para reseñar"); // registro el problema
               }
 
               //Compruebo que el usuario exista en la base de datos, si no existe devuelvo un error 400 y un mensaje de error en el log
-              var user = _context.ApplicationUsers.FirstOrDefault(au => au.UserName == resenaForCreate.NombreUsuario); //busco el usuario
+              var user = _context.ApplicationUsers.FirstOrDefault(au => au.UserName == resenaForCreate.DireccionUsuario); //busco el usuario
               
               if (user == null)  //compruebo qu este registrado
-                ModelState.AddModelError("RentalApplicationUser", "Error! UserName is not registered");
+                ModelState.AddModelError("RentalApplicationUser", "Error! No se encuentra la dirección en la base de datos");
               
               // Si alguna validación anterior falló, corta la ejecución y devuelve los errores al cliente (TODOS LOS QUE ENCONTRE)
               if (ModelState.ErrorCount > 0)
@@ -98,12 +100,13 @@ namespace AppForSEII.API.Controllers
                   
                   if (libro == null)
                   {
-                    ModelState.AddModelError("ResenaITems", $"Error! Libro titled '{item.LibroId}' is not available...");
+                    ModelState.AddModelError("ResenaITems", $"Error! Id del libro '{item.LibroId}' no es válido...");
                   }
                   else
                   {
                       // Si el libro es válido, crea la entidad intermedia 'ResenaItem' vinculando las calificaciones y descripciones a la Reseña principal.
-                      resena.ResenaItems.Add(new ResenaItem(item.Calificacion, item.Descripcion, libro.Id, libro, resena, resena.Id));                 
+                      resena.ResenaItems.Add(new ResenaItem(item.Calificacion, item.Descripcion, libro.Id, libro, resena, resena.Id));
+                      libro.CalificacionMedia = (int)(item.Calificacion + libro.CalificacionMedia)/2; 
                   }
                 }
 
