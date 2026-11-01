@@ -6,18 +6,21 @@ namespace AppForSEII.API.DTOs.ReposicionDTOs
         {
             ReposicionItems = new List<ReposicionItemDTO>();
         }
-        public ReposicionForCreateDTO(string nombreAdmin, string apellidosAdmin, string telefonoAdmin, string metodoPago, string? comentario, List<ReposicionItemDTO> reposicionItems)
+        public ReposicionForCreateDTO(string tituloRepo, string nombreAdmin, string papellido, string sapellido, string telefonoAdmin, string metodoPago, string? comentario, List<ReposicionItemDTO> reposicionItems)
         {
+            TituloRepo = tituloRepo;
             NombreAdmin = nombreAdmin;
-            ApellidosAdmin = apellidosAdmin;
+            Papellido = papellido;
+            Sapellido = sapellido;
             TelefonoAdmin = telefonoAdmin;
             MetodoPago = metodoPago;
             Comentario = comentario;
             ReposicionItems = reposicionItems;
         }
-        
+        public string TituloRepo {get;set;}
         public string NombreAdmin { get; set; }
-        public string ApellidosAdmin { get; set; }
+        public string Papellido { get; set; }
+        public string Sapellido { get; set; }
         public string TelefonoAdmin { get; set; }
         [Required]
         public string MetodoPago { get; set; }
@@ -37,8 +40,10 @@ namespace AppForSEII.API.DTOs.ReposicionDTOs
         public override bool Equals(object? obj)
         {
             return obj is ReposicionForCreateDTO dTO &&
+                   TituloRepo == dTO.TituloRepo &&
                    NombreAdmin == dTO.NombreAdmin &&
-                   ApellidosAdmin == dTO.ApellidosAdmin &&
+                   Papellido == dTO.Papellido &&
+                   Sapellido == dTO.Sapellido &&
                    TelefonoAdmin == dTO.TelefonoAdmin &&
                    MetodoPago == dTO.MetodoPago &&
                    Comentario == dTO.Comentario &&
@@ -47,8 +52,10 @@ namespace AppForSEII.API.DTOs.ReposicionDTOs
         public override int GetHashCode()
         {
             var hash = new HashCode();
+            hash.Add(TituloRepo);
             hash.Add(NombreAdmin);
-            hash.Add(ApellidosAdmin);
+            hash.Add(Papellido);
+            hash.Add(Sapellido);
             hash.Add(TelefonoAdmin);
             hash.Add(MetodoPago);
             hash.Add(Comentario);

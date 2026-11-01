@@ -309,7 +309,7 @@ namespace AppForSEII.API.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Titulo")
+                    b.Property<string>("TituloRepo")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 

@@ -32,8 +32,10 @@ namespace AppForSEII.API.Controllers
                         .ThenInclude(l => l.Editorial)
                 .Select(r => new ReposicionDetailDTO(
                     r.Id,
+                    r.TituloRepo,
                     r.Admin.Name,
-                    r.Admin.Surname,
+                    r.Papellido,
+                    r.Sapellido,
                     r.Admin.PhoneNumber,
                     r.ReposicionItems.First().Libro.Titulo,
                     r.ReposicionItems.First().Libro.Autor,
@@ -72,25 +74,32 @@ namespace AppForSEII.API.Controllers
                 return BadRequest("La reposición debe contener al menos un libro.");
             }
             //Validación de que el administrador exista en la base de datos
-            var admin = await _context.ApplicationUsers.OfType<ApplicationUser>().FirstOrDefaultAsync(a => a.Name == reposicionForCreateDTO.NombreAdmin && a.Surname == reposicionForCreateDTO.ApellidosAdmin);
+            var admin = await _context.ApplicationUsers.OfType<ApplicationUser>().FirstOrDefaultAsync(a => a.Name == reposicionForCreateDTO.NombreAdmin);
             if (admin == null)
             {
-                ModelState.AddModelError("Admin", $"No se encontró un administrador con nombre: {reposicionForCreateDTO.NombreAdmin} y apellidos: {reposicionForCreateDTO.ApellidosAdmin}");
+                ModelState.AddModelError("Admin", $"No se encontró un administrador con nombre: {reposicionForCreateDTO.NombreAdmin}");
             }
             //Validación de que el método de pago exista en la base de datos
-            var metodoPago = await _context.MetodoPago.FirstOrDefaultAsync(mp => mp.GetType().Name == reposicionForCreateDTO.MetodoPago);
-            if (metodoPago == null)
+            var metodosDisponibles = await _context.MetodoPago.ToListAsync(); //Coge todos los metodos de pago disponibles en la base de datos y los mete en una lista
+            var metodoPago = metodosDisponibles.FirstOrDefault(mp => mp.GetType().Name == reposicionForCreateDTO.MetodoPago); //Busca en la lista de metodos de pago el que coincida con el nombre del que nos han pasado
+            if (metodoPago == null) //Si no encuentra el metodo de pago, devuelve un error
             {
-                return BadRequest($"No se encontró un método de pago: {reposicionForCreateDTO.MetodoPago}");
+                ModelState.AddModelError("MetodoPago", $"¡Error! El método de pago '{reposicionForCreateDTO.MetodoPago}' no es válido.");
+                return BadRequest(new ValidationProblemDetails(ModelState)); //Devolvemos un error 400 (Bad Request) con los errores de validación
             }
 
             var idLibro = reposicionForCreateDTO.ReposicionItems.Select(ri => ri.LibroId).ToList(); //Obtengo los id de los libros que vamos a reponer
             var libros = await _context.Libro.Where(l => idLibro.Contains(l.Id)).ToListAsync(); //Obtengo los libros que sean iguales con los id obtenidos antes
 
-            var reposicion = new Reposicion
+            var reposicion = new Reposicion //Creamos la reposición con los datos que nos han pasado
             {
-                FechaReposicion = DateTime.UtcNow,
+                FechaReposicion = DateTime.Now,
+                TituloRepo = reposicionForCreateDTO.TituloRepo,
                 Admin = admin,
+                Nombre = reposicionForCreateDTO.NombreAdmin,
+                Papellido = reposicionForCreateDTO.Papellido,
+                Sapellido = reposicionForCreateDTO.Sapellido,
+                Telefono = reposicionForCreateDTO.TelefonoAdmin,
                 MetodoPago = metodoPago,
                 Comentario = reposicionForCreateDTO.Comentario,
                 ReposicionItems = new List<ReposicionItem>()
@@ -98,9 +107,9 @@ namespace AppForSEII.API.Controllers
             
             reposicion.PrecioTotal=0; //Lo ponemos a 0 antes de que empiece el bucle en el que se van metiendo los libros para reponer, con el cual ira suiendo el precio total de la reposición
 
-            foreach (var item in reposicionForCreateDTO.ReposicionItems)
+            foreach (var item in reposicionForCreateDTO.ReposicionItems) //Recorremos los libros que nos han pasado para reponer
             {
-                var libro = libros.FirstOrDefault(l => l.Id == item.LibroId);
+                var libro = libros.FirstOrDefault(l => l.Id == item.LibroId); //Buscamos el libro en la lista de libros que hemos obtenido antes, si no lo encuentra, devuelve un error
                 if (libro == null)
                 {
                     return BadRequest($"No se encontró un libro con ID: {item.LibroId}");
@@ -122,28 +131,29 @@ namespace AppForSEII.API.Controllers
             //Añade la reposicion a la base de datos
             _context.Add(reposicion);
 
-            try
-            {
-                await _context.SaveChangesAsync(); //Aquí lo guardamos en la base de datos
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error al guardar la reposición en la base de datos.");
-                return Conflict("Error" + ex.Message);
-            }
+            try {
+                await _context.SaveChangesAsync();  //aqui es cuando insertamos en BDA
+                }
+                catch (Exception ex) {
+                    _logger.LogError(ex.Message);
+                    ModelState.AddModelError("Resena", $"Error al guardar la reseña en la base de datos. Inténtelo más tarde.");
+                    return Conflict("Error" + ex.Message);
 
-            var reposicionDetail = new ReposicionDetailDTO(
+                }
+            var reposicionDetail = new ReposicionDetailDTO( //Creamos el "ticker" de ña reposicion
                 reposicion.Id,
+                reposicion.TituloRepo,
                 reposicion.Admin.Name,
-                reposicion.Admin.Surname,
+                reposicion.Papellido,
+                reposicion.Sapellido,
                 reposicion.Admin.PhoneNumber,
                 reposicion.ReposicionItems.First().Libro.Titulo, //Obtenemos el título del primer libro de la reposición
                 reposicion.ReposicionItems.First().Libro.Autor, //Obtenemos el autor del primer libro de la reposición
-                reposicion.ReposicionItems.Sum(ri => ri.CantidadReposicion), //Obtenemos la cantidad total de libros reponidos
+                reposicion.ReposicionItems.Sum(ri => ri.CantidadReposicion), //Obtenemos la cantidad total de libros repuestos
                 reposicion.MetodoPago.GetType().Name,
                 reposicion.FechaReposicion,
                 reposicion.PrecioTotal,
-                reposicion.ReposicionItems.Select(ri => new ReposicionItemDTO(
+                reposicion.ReposicionItems.Select(ri => new ReposicionItemDTO( //Creamos el DTO de los items de la reposición
                     ri.LibroId,
                     ri.Libro.Titulo,
                     ri.Libro.Autor,
@@ -154,6 +164,7 @@ namespace AppForSEII.API.Controllers
 
             return CreatedAtAction("GetDetailsForReposicion", new { id = reposicion.Id }, reposicionDetail);
         }
+        
     }
 }
 
