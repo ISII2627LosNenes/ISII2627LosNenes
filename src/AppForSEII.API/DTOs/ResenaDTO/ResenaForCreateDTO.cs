@@ -38,7 +38,7 @@ namespace AppForSEII.API.DTOs.ResenaDTO
         public override bool Equals(object? obj)
         {
             return obj is ResenaForCreateDTO dTO &&
-                   EqualityComparer<IList<ResenaItemDTO>>.Default.Equals(ResenaItems, dTO.ResenaItems) &&
+                   ResenaItems.SequenceEqual(dTO.ResenaItems) &&
                    NombreUsuario == dTO.NombreUsuario &&
                    ApellidoUsuario == dTO.ApellidoUsuario &&
                    DireccionUsuario == dTO.DireccionUsuario &&
