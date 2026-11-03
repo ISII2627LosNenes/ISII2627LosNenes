@@ -61,8 +61,17 @@ namespace AppForSEII.API.DTOs.LibroDTOs
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Id, Titulo, TipoLibro, Genero, Editorial, Autor, CalificacionMedia, FechaLanzamiento);
-            //Preguntar por que no me deja deevolver 9 elementos y 7 si
+            var hash = new HashCode();
+            hash.Add(Id);
+            hash.Add(Titulo);
+            hash.Add(TipoLibro);
+            hash.Add(Genero);
+            hash.Add(Editorial);
+            hash.Add(Autor);
+            hash.Add(CalificacionMedia);
+            hash.Add(FechaLanzamiento);
+            hash.Add(PrecioCompra);
+            return hash.ToHashCode();
         }
     }
 }
