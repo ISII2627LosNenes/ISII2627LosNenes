@@ -6,6 +6,7 @@ namespace AppForSEII.API.Controllers
     [ApiController]
     public class ReposicionController : ControllerBase
     {
+        //Esta parte sirve para poder acceder a la base de datos y al logger, que nos sirve para poder ver los errores que se producen en la aplicación
         private readonly ApplicationDbContext _context;
         private readonly ILogger<ReposicionController> _logger;
 
@@ -24,26 +25,26 @@ namespace AppForSEII.API.Controllers
                 .Where(r => r.Id == id)
                 .Include(r => r.Admin)
                 .Include(r => r.MetodoPago)
-                .Include(r => r.ReposicionItems)
+                .Include(r => r.ReposicionItems) //Con los include y los theninclude hacemos los joins de las distitnas tablas que necesitamos para poder obtener los datos de la reposición y de los libros que se han repuesto
                     .ThenInclude(ri => ri.Libro)
                         .ThenInclude(l => l.Genero)
                 .Include(r => r.ReposicionItems)
                     .ThenInclude(ri => ri.Libro)
                         .ThenInclude(l => l.Editorial)
-                .Select(r => new ReposicionDetailDTO(
+                .Select(r => new ReposicionDetailDTO( //Creamos el DTO de la reposición con los datos que necesitamos, para que solo se nos devuelvan las columnas que necesitamos
                     r.Id,
                     r.TituloRepo,
                     r.Admin.Name,
                     r.Papellido,
                     r.Sapellido,
                     r.Admin.PhoneNumber,
-                    r.ReposicionItems.First().Libro.Titulo,
+                    r.ReposicionItems.First().Libro.Titulo, //Coge el primer titulo de la lista de libros para reponer
                     r.ReposicionItems.First().Libro.Autor,
-                    r.ReposicionItems.Sum(ri => ri.CantidadReposicion),
+                    r.ReposicionItems.Sum(ri => ri.CantidadReposicion), //Suma la cantidad de libros repuestos
                     r.MetodoPago.GetType().Name,
                     r.FechaReposicion,
                     r.PrecioTotal,
-                    r.ReposicionItems.Select(ri => new ReposicionItemDTO(
+                    r.ReposicionItems.Select(ri => new ReposicionItemDTO( //Combierte cada item de la reposición en un DTO para que solo se nos devuelvan las columnas que necesitamos
                         ri.LibroId,
                         ri.Libro.Titulo,
                         ri.Libro.Autor,
@@ -56,10 +57,10 @@ namespace AppForSEII.API.Controllers
             if (reposicion == null)
             {
                 _logger.LogError("No se ha encontrado la reposición con ID: {Id}", id);
-                return NotFound();
+                return NotFound(); //404 Not Found
             }
 
-            return Ok(reposicion);
+            return Ok(reposicion); //200 OK
         }
         [HttpPost]
         [Route("[action]")]

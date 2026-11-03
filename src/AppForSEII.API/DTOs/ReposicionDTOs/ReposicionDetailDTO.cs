@@ -50,9 +50,10 @@ namespace AppForSEII.API.DTOs.ReposicionDTOs
                    Titulo == dTO.Titulo &&
                    Autor == dTO.Autor &&
                    Cantidad == dTO.Cantidad &&
+                   //Compara que ambas listas tengan los mismos elementos y en el mismo orden. Lo comapra con el de itemdto
                    ReposicionItems.SequenceEqual(dTO.ReposicionItems);
         }
-        public override int GetHashCode()
+        public override int GetHashCode()//lo que hace es que si hay dos reposiciones con los mismos datos, no se repitan en la lista de reposiciones
         {
             var hash = new HashCode();
             hash.Add(Id);
@@ -67,7 +68,7 @@ namespace AppForSEII.API.DTOs.ReposicionDTOs
             hash.Add(Titulo);
             hash.Add(Autor);
             hash.Add(Cantidad);
-            foreach (var item in ReposicionItems){
+            foreach (var item in ReposicionItems){ //Estp sirve para añadir los distitntos libros a la reposicion sin mezclar cosas
                 hash.Add(item);
             }
             return hash.ToHashCode();
