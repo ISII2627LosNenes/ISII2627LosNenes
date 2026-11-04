@@ -301,7 +301,7 @@ namespace AppForSEII.API.Migrations
                     FechaReposicion = table.Column<DateTime>(type: "datetime2", nullable: false),
                     PrecioTotal = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     Comentario = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    Titulo = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    TituloRepo = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Nombre = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Papellido = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Sapellido = table.Column<string>(type: "nvarchar(max)", nullable: false),
