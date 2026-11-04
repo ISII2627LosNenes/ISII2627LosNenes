@@ -11,12 +11,12 @@ namespace AppForSEII.API.DTOs.SubastaDTOs
 
         public SubastaForCreateDTO(string nombreCliente, string apellidosCliente, int telefono, int metodoPago, string? descripcion, IList<SubastaItemDTO> subastaItems)
         {
-            NombreCliente = nombreCliente ?? throw new ArgumentNullException(nameof(nombreCliente));
-            ApellidosCliente = apellidosCliente ?? throw new ArgumentNullException(nameof(apellidosCliente));
+            NombreCliente = nombreCliente ;
+            ApellidosCliente = apellidosCliente ;
             Telefono = telefono;
             MetodoPago = metodoPago;
             Descripcion = descripcion;
-            SubastaItems = subastaItems ?? throw new ArgumentNullException(nameof(subastaItems));
+            SubastaItems = subastaItems;
         }
 
         [Required(ErrorMessage = "El nombre del cliente es obligatorio")]
