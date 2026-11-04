@@ -88,6 +88,7 @@ public class CreateResena_test : AppForSEII4SqliteUT
 
     public static IEnumerable<object[]> TestCasesFor_CreateResena()
     {
+        //Saco las resenas que deberian de dar error
         var resenaNoItem = new ResenaForCreateDTO(
         new List<ResenaItemDTO>(),"Peter", "Jackson", "peter@uclm.es", "611223344", "Titolo");
 
@@ -110,8 +111,9 @@ public class CreateResena_test : AppForSEII4SqliteUT
                 new ResenaItemDTO(99,"Libro mal introducido", "Digital", "Ninguna", 5, "Buen libro", 10.0m)         
             },
         "Peter", "Jackson", "peter@uclm.es", "611223344", "Titolo"
-    );
+        );
 
+        //Empaqueto los parametros para enviarlos más tarde a la funcion Theory
         var allTests = new List<object[]>
         {
             new object[]{resenaNoItem, "Error! debes incluir al menos un libro para reseñar"},
@@ -123,10 +125,10 @@ public class CreateResena_test : AppForSEII4SqliteUT
         return allTests;
     }
 
-    [Theory]
+    [Theory]  //Evaluo los caminos donde el codigo tiene que fallar (que son diversos caminos)
     [Trait("LevelTesting", "Unit Testing")]
     [Trait("Database", "WithoutFixture")]
-    [MemberData(nameof(TestCasesFor_CreateResena))]
+    [MemberData(nameof(TestCasesFor_CreateResena))]  //Llama a la funcion TestCasesFor_CreateResena que recibe los parametros de los new object{}
     public async Task CreateResena_Error_test(ResenaForCreateDTO resenaDTO, string errorEsperado)
     {
         //Arrange
@@ -139,7 +141,9 @@ public class CreateResena_test : AppForSEII4SqliteUT
         var result = await controller.CreateResena(resenaDTO);
 
         //Assert
+        //Por cada prueba COMPRUEBO que de un HTTP 400 (BadRequestObjectResult)
         var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
+        //El problema detallado (que lo guardo en Details con el ModelState.AddModelError)
         var problemDetails = Assert.IsType<ValidationProblemDetails>(badRequestResult.Value);
         
         var errorActual = problemDetails.Errors.First().Value[0];
@@ -148,21 +152,23 @@ public class CreateResena_test : AppForSEII4SqliteUT
     }
 
 
-    [Fact]
+    [Fact]  //Evalui el camino de exito (un único camino) No recibe parametros ya que los configuro en el Arrange
     [Trait("LevelTesting", "Unit Testing")]
     [Trait("Database", "WithoutFixture")]
     public async Task CreateResena_Success_test()
     {
-        //Arrange
+        //Arrange:  Configuramos los objetos y dependencias que el controlador necesita para funcionar. 
         var mock = new Mock<ILogger<ResenaController>>();
         ILogger<ResenaController> logger = mock.Object;
 
         var controller = new ResenaController(_context, logger);
 
+        //Reseña que voy ha hacer (todos los atributos que le tengo que pasar al Post)
         var resenaDTO = new ResenaForCreateDTO( new List<ResenaItemDTO>(), "Peter",
             "Jackson", "peter@uclm.es", "611223344", "Obra maestra"
         );
 
+        //Reseña esperada que deberia de salir
         var expectedResena = new ResenaDetailDTO(
             new List<ResenaItemDTO>(),
             "Peter",
@@ -174,6 +180,8 @@ public class CreateResena_test : AppForSEII4SqliteUT
             new DateTime(2026,2,2)
         );
 
+
+        //Añado las ResenaItems en ambas
         resenaDTO.ResenaItems.Add(new ResenaItemDTO(
             1, 
             "Dune",
@@ -196,11 +204,14 @@ public class CreateResena_test : AppForSEII4SqliteUT
             20.0m
         ));
 
-        //Act
+        //Act: ejecuto el método del controller (que es ResenaController) el método Post
         var result = await controller.CreateResena(resenaDTO);
     
         //Assert
+        //Compruebo que haya dado un mensaje 201 con la siguiente caracteristica CreatedAtActionResult
         var createdResult = Assert.IsType<CreatedAtActionResult>(result);
+
+        //Desemapqeuto el resultado en un tipo DTO para despues hahcer el equals y ver si son iguales
         var actualResenaDetailDTO = Assert.IsType<ResenaDetailDTO>(createdResult.Value);
 
         expectedResena.FechaResena = actualResenaDetailDTO.FechaResena;  //esto es para que coincidan los milimetros de la fecha
