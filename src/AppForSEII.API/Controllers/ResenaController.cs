@@ -14,7 +14,7 @@ namespace AppForSEII.API.Controllers
                 _context = context;
                 _logger = logger;
             }
-
+  
             [HttpGet] 
             [Route("[action]")]
             [ProducesResponseType(typeof(ResenaDetailDTO), (int)HttpStatusCode.OK)]  //devuelvo un 200 y un objeto ResenaDetailDTO que contiene los datos de la reseña y los libros que el usuario reseñó

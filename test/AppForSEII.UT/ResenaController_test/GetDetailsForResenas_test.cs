@@ -97,24 +97,28 @@ public class GetDetailsForResenas_test : AppForSEII4SqliteUT
         ILogger<ResenaController> logger = mock.Object;
 
         var controller = new ResenaController(_context, logger);
-        //Act
+        //Act. lo unico que tiene de diferente es que llamo a la funcion con 0 y como no existe
+        //da null y NotFound 
         var result = await controller.GetDetailsForResenas(0);
 
-        //Assert
+        //Assert: comprobamos que en el result sea NotFound
         Assert.IsType<NotFoundResult>(result);
     }
 
     [Fact]
-    [Trait("LevelTesting", "Unit Testing")]
-    [Trait("Database", "WithoutFixture")]
+    [Trait("LevelTesting", "Unit Testing")]      //Asigna una categoría a la prueba indicando que es de nivel unitario.
+    [Trait("Database", "WithoutFixture")]        //Asigna una segunda categoría técnica indicando que esta prueba no utiliza un contexto de base de datos compartido
     public async Task GetDetailsForResenas_Found_test()
     {
-        //Arrange
+        //Arrange: Configuramos los objetos y dependencias que el controlador necesita para funcionar. 
+        //En nuestro caso tenemos que configurar la reseña esperada cuando ejecute (ACT) (sobre el libro que tengo en el constructor)
+        //Estas lineas son intocables
          var mock = new Mock<ILogger<ResenaController>>();
         ILogger<ResenaController> logger = mock.Object;
 
         var controller = new ResenaController(_context, logger);
 
+        //Creo la reseña esperada
         var expectedResena = new ResenaDetailDTO(
             new List<ResenaItemDTO>(),
             "Peter",
@@ -126,6 +130,7 @@ public class GetDetailsForResenas_test : AppForSEII4SqliteUT
             new DateTime(2026, 2, 2)
         );
 
+        //Añado los items de la reseña (es igual a la que tengo en el constructor)
         expectedResena.ResenaItems.Add(new ResenaItemDTO(
             1, 
             "Dune",
@@ -137,15 +142,18 @@ public class GetDetailsForResenas_test : AppForSEII4SqliteUT
         ));
         
 
-        //Act
+        //Act: ejecutamos el Details con la variable controller (que es de tipo ResenaController, asi que tiene los dos métodos Details y Post)
         var result = await controller.GetDetailsForResenas(1);
         
         
         //Assert
+        //Validamos que haya sacado un HTTP 200
         var okResult = Assert.IsType<OkObjectResult>(result);
+
+         //Desempaquetamos el contenido de la respuesta HTTP (okResult.Value) asegurando que el tipo de dato es exactamente un ResenaDetailDTO.
         var resenaDTOActural = Assert.IsType<ResenaDetailDTO>(okResult.Value);
-        var eq = expectedResena.Equals(resenaDTOActural);
-        //we check that the expected and actual are the same
+
+        // Comparamos los valores de la lista devuelta por el controlador frente a la lista esperada (expectedResena) 
         Assert.Equal(expectedResena, resenaDTOActural);
     }
 }
