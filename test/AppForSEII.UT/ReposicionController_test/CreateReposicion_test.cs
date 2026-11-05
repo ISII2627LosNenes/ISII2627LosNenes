@@ -50,7 +50,7 @@ namespace AppForSEII.UT.ReposicionController_test
                 45.0m,                     // PrecioCompra
                 20m,                        // PrecioPuja
                 35.5m,                     // PrecioReposicion
-                5,                        // Stock
+                1,                        // Stock
                 new List<CompraItem>(),    
                 new List<ResenaItem>(),    
                 new List<SubastaItem>(),   
@@ -69,17 +69,26 @@ namespace AppForSEII.UT.ReposicionController_test
         // Devuelve una lista de arrays de objetos, donde cada array es un caso de prueba distinto.
         public static IEnumerable<object[]> TestCasesFor_CreateReposicion()
         {
-            var itemConStock = new ReposicionItemDTO(2, "", "", 0, 15.0m);
-            var repoConStockDisponible = new ReposicionForCreateDTO("Título", "Elena", "Navarro", "Martínez", "967599200", "Visa", "Comentario", new List<ReposicionItemDTO> { itemConStock });
+            var itemConStock = new ReposicionItemDTO(2, "", "", 10, 15.0m);
+            var itemSinStock = new ReposicionItemDTO(1, "", "", 10, 15.0m);
             
+            var repoConStockDisponible = new ReposicionForCreateDTO("Título", "Elena", "Navarro", "Martínez", "967599200", "Visa", "Comentario", new List<ReposicionItemDTO> { itemConStock });
             var repoSinItems = new ReposicionForCreateDTO("Título", "Elena", "Navarro", "Martínez", "967599200", "Visa", "Comentario", new List<ReposicionItemDTO>());
+            var admin = new ReposicionForCreateDTO("Título", "AdminInexistente", "Navarro", "Martínez", "967599200", "Visa", "Comentario", new List<ReposicionItemDTO> { itemSinStock });
+            var visa = new ReposicionForCreateDTO("Título", "Elena", "Navarro", "Martínez", "967599200", "MetodoPagoInexistente", "Comentario", new List<ReposicionItemDTO> { itemSinStock });
+            var libro = new ReposicionForCreateDTO("Título", "Elena", "Navarro", "Martínez", "967599200", "Visa", "Comentario", new List<ReposicionItemDTO> { new ReposicionItemDTO(999, "", "", 0, 15.0m) });
+            
 
             var allTest = new List<object[]>
             {
                 // Error de stock
                 new object[] { repoConStockDisponible, "El libro con ID: 2 tiene stock disponible, no se peude reponer." },
                 // Error de carrito vacío
-                new object[] { repoSinItems, "La reposición debe contener al menos un libro." }
+                new object[] { repoSinItems, "La reposición debe contener al menos un libro." },
+                new object[]{admin, "No se encontró un administrador con nombre: AdminInexistente"},
+                new object[]{visa, "¡Error! El método de pago 'MetodoPagoInexistente' no es válido."},
+                new object[]{libro, "No se encontró un libro con ID: 999"}
+
             };
             return allTest;
         }
@@ -103,11 +112,14 @@ namespace AppForSEII.UT.ReposicionController_test
            //Verificamos que el controlador devuelve el erorr 400 BadRequest con el mensaje de error esperado
             var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
             
-            //Extraemos el mensaje de error
-            var errorMessage = Assert.IsType<string>(badRequestResult.Value); 
+            var problemDetails = Assert.IsType<ValidationProblemDetails>(badRequestResult.Value);
+            var errorActual = problemDetails.Errors.First().Value[0];
+             
             
+            
+
             //Comprobamos que el mensaje de error sea el esperado
-            Assert.Equal(errorExpected, errorMessage); 
+            Assert.Equal(errorExpected, errorActual); 
         }
         [Fact]//Fact = Se va a ejecutar una sola vez, no es parametrizado
         [Trait("Database", "WithoutFixture")] //Es una base de datos de mentira, cada test es aisaldo
