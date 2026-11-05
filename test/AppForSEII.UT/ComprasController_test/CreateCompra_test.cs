@@ -31,10 +31,14 @@ namespace AppForSEII.UT.ComprasController_test
         public static IEnumerable<object[]> TestCasesFor_CreateCompra_Errors()
         {
             // Mock del item valido para Dune (ID 1, Cantidad 2)
-            var itemValido = new CompraItemDTO(1, "Dune", "Ciencia Ficción", "Ediciones Nova", 2, 19.99m); 
+            var itemValido = new CompraItemDTO(1, "Dune", "Ciencia Ficción", "Ediciones Nova", 2, 19.99m);
 
-            // Caso 1: Carrito vacío (Lista vacía)
+            // CASO 1.1: Carrito nulo (no envía ni siquiera la lista)
+            var compraNula = new CompraForCreateDTO(_nombre, _apellidos, "Calle Mayor", "600111222", _metodoPago, "DESC10", null);
+
+            // Caso 1.2: Carrito vacío (Lista vacía)
             var compraSinItems = new CompraForCreateDTO(_nombre, _apellidos, "Calle Mayor", "600111222", _metodoPago, "DESC10", new List<CompraItemDTO>());
+
 
             // Caso 2: Usuario inventado que no existe en la BD
             var compraUsuarioFalso = new CompraForCreateDTO("Víctor", "Zaragoza", "Calle Mayor", "600111222", _metodoPago, "DESC10", new List<CompraItemDTO> { itemValido });
@@ -53,6 +57,7 @@ namespace AppForSEII.UT.ComprasController_test
             // Empaquetamos los DTOs falsos junto a los mensajes de error EXACTOS que hay en el controlador
             var allTests = new List<object[]>
             {
+                new object[] { compraNula, "¡Error! Debes incluir al menos un libro en tu carrito de compra." },
                 new object[] { compraSinItems, "¡Error! Debes incluir al menos un libro en tu carrito de compra." },
                 new object[] { compraUsuarioFalso, "¡Error! El usuario no está registrado o los datos no coinciden." },
                 new object[] { compraPagoFalso, "¡Error! El método de pago 'Revolut' no es válido." },
