@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace AppForSEII.UT.SubastaController_test
 {
 
-public class CreateSubastas_test : AppForSEII4SqliteUT
+    public class CreateSubastas_test : AppForSEII4SqliteUT
     {
         // Constantes para reutilizar en todos los tests (igual que en tu ejemplo)
         private const string _nombreCliente = "Peter";
@@ -24,7 +24,7 @@ public class CreateSubastas_test : AppForSEII4SqliteUT
         private const string _libro2Titulo = "Patrones de Diseño";
         private const string _libro2Autor = "Erich Gamma";
 
-        private const string _libro2Editorial = "Addison-Wesley"; 
+        private const string _libro2Editorial = "Addison-Wesley";
 
         public CreateSubastas_test()
         {
@@ -63,8 +63,9 @@ public class CreateSubastas_test : AppForSEII4SqliteUT
             // 2. Error: Descripción demasiado corta (< 20 caracteres)
             var subastaDescCorta = new SubastaForCreateDTO(_nombreCliente, _apellidosCliente, _telefono, _metodoPagoId, "corta", subastaItemsOk);
 
-            // 3. Error: Usuario no registrado
-            var subastaUsuarioMal = new SubastaForCreateDTO("Usuario", "Falso", _telefono, _metodoPagoId, "Descripción muy larga válida", subastaItemsOk);
+            
+            // 3. Error: Usuario no registrado (Le pasamos descripción null para cubrir la rama vacía)
+            var subastaUsuarioMal = new SubastaForCreateDTO("Usuario", "Falso", _telefono, _metodoPagoId, null, subastaItemsOk);
 
             // 4. Error: Libro sin stock
             var itemsSinStock = new List<SubastaItemDTO>() { new SubastaItemDTO(_libro2Titulo, _libro2Autor, _libro1Editorial, 25m, "Mi puja") };
@@ -74,6 +75,9 @@ public class CreateSubastas_test : AppForSEII4SqliteUT
             var itemsPujaMal = new List<SubastaItemDTO>() { new SubastaItemDTO(_libro1Titulo, _libro1Autor, _libro1Editorial, 0m, "Mi puja") };
             var subastaPujaMal = new SubastaForCreateDTO(_nombreCliente, _apellidosCliente, _telefono, _metodoPagoId, "Descripción muy larga válida", itemsPujaMal);
 
+            // 6. Error: Método de pago no existe (ID 999 no está en el constructor)
+            var subastaPagoMal = new SubastaForCreateDTO(_nombreCliente, _apellidosCliente, _telefono, 999, "Descripción muy larga válida", subastaItemsOk);
+
             var allTests = new List<object[]>
             {
                 // Input para CreateSubasta - Error esperado
@@ -81,7 +85,8 @@ public class CreateSubastas_test : AppForSEII4SqliteUT
                 new object[] { subastaDescCorta, "Error! La descripción debe tener entre 20 y 100 caracteres" },
                 new object[] { subastaUsuarioMal, "Error! El cliente no está registrado" },
                 new object[] { subastaLibroSinStock, $"Error! El libro '{_libro2Titulo}' no está disponible para subasta (stock=0)" },
-                new object[] { subastaPujaMal, $"Error! El precio de puja para '{_libro1Titulo}' debe ser mayor que 0" }
+                new object[] { subastaPujaMal, $"Error! El precio de puja para '{_libro1Titulo}' debe ser mayor que 0" },
+                new object[] { subastaPagoMal, "Error! El método de pago es obligatorio y debe existir" }
             };
 
             return allTests;

@@ -32,23 +32,25 @@ namespace AppForSEII.API.Controllers
                     .ThenInclude(si => si.Libro)
                         .ThenInclude(libro => libro.Editorial)
                 .Include(s => s.Cliente)
-             .Select(s => new SubastaDetailDTO( // Crear un SubastaDetailDTO para cada Subasta
-                    s.Id,
-                    s.Cliente.Name,
-                    s.Cliente.Surname,
-                    Convert.ToInt32(s.Cliente.PhoneNumber),
-                    s.PrecioSubasta,
-                    s.FechaSubasta,
-                    s.Descripcion,
-                    s.SubastaItems
-                        .Select(si => new SubastaItemDTO( // Crear un SubastaItemDTO para cada SubastaItem
-                                si.Libro.Titulo,
-                                si.Libro.Autor,
-                                si.Libro.Editorial.Nombre,
-                                si.PrecioPuja,
-                                si.Descripcion
-                        )).ToList()
-             ))
+            .Select(s => new SubastaDetailDTO(
+              s.Id,
+               s.Cliente.Name,
+              s.Cliente.Surname,
+              // Comprobamos si el teléfono es null antes de intentar convertirlo a Int32
+              s.Cliente.PhoneNumber != null ? Convert.ToInt32(s.Cliente.PhoneNumber) : 0,
+              s.PrecioSubasta,
+              s.FechaSubasta,
+               // Protegemos la descripción por si viene nula de la BD
+               s.Descripcion ?? "",
+              s.SubastaItems.Select(si => new SubastaItemDTO(
+                si.Libro.Titulo,
+               si.Libro.Autor,
+               si.Libro.Editorial.Nombre,
+              si.PrecioPuja,
+               // Protegemos también la descripción del item
+               si.Descripcion ?? ""
+              )).ToList()
+            ))
              .FirstOrDefaultAsync();
 
             if (subasta == null)
@@ -97,11 +99,9 @@ namespace AppForSEII.API.Controllers
 
             // Flujo Alternativo 0: Libros disponibles con stock > 0
             var libros = _context.Libro
-                .Include(l => l.SubastaItems)
-                    .ThenInclude(si => si.Subasta)
-                .Include(l => l.Editorial)
-                .Where(l => libroTitulos.Contains(l.Titulo) && l.Stock > 0)
-                .ToList();
+            .Include(l => l.Editorial) // <-- ESTO ES VITAL PARA QUE NO FALLE ABAJO
+             .Where(l => libroTitulos.Contains(l.Titulo) && l.Stock > 0)
+             .ToList();
 
             Subasta subasta = new Subasta
             {
@@ -160,15 +160,21 @@ namespace AppForSEII.API.Controllers
             }
 
             var subastaDetail = new SubastaDetailDTO(
-                subasta.Id,
-                subastaForCreate.NombreCliente,
-                subastaForCreate.ApellidosCliente,
-                subastaForCreate.Telefono,
-                subasta.PrecioSubasta,
-                subasta.FechaSubasta,
-                subasta.Descripcion ?? "",
-                subastaForCreate.SubastaItems
-            );
+            subasta.Id,
+            subastaForCreate.NombreCliente,
+            subastaForCreate.ApellidosCliente,
+            subastaForCreate.Telefono,
+            subasta.PrecioSubasta,
+            subasta.FechaSubasta,
+            subasta.Descripcion,
+            subasta.SubastaItems.Select(si => new SubastaItemDTO(
+                si.Libro.Titulo,
+                si.Libro.Autor,
+                si.Libro.Editorial.Nombre,
+                si.PrecioPuja,
+                si.Descripcion
+            )).ToList()
+);
 
             return CreatedAtAction("GetSubastas", new { id = subasta.Id }, subastaDetail);
         }
