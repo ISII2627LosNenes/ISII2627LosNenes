@@ -72,7 +72,7 @@ namespace AppForSEII.API.Controllers
             //Validación de que haya al menos un libro en la reposición
             if(reposicionForCreateDTO.ReposicionItems.Count == 0)
             {
-                return BadRequest("La reposición debe contener al menos un libro.");
+                ModelState.AddModelError("ReposicionItems", "La reposición debe contener al menos un libro.");
             }
             //Validación de que el administrador exista en la base de datos
             var admin = await _context.ApplicationUsers.OfType<ApplicationUser>().FirstOrDefaultAsync(a => a.Name == reposicionForCreateDTO.NombreAdmin);
@@ -86,9 +86,12 @@ namespace AppForSEII.API.Controllers
             if (metodoPago == null) //Si no encuentra el metodo de pago, devuelve un error
             {
                 ModelState.AddModelError("MetodoPago", $"¡Error! El método de pago '{reposicionForCreateDTO.MetodoPago}' no es válido.");
-                return BadRequest(new ValidationProblemDetails(ModelState)); //Devolvemos un error 400 (Bad Request) con los errores de validación
             }
 
+            if(ModelState.ErrorCount > 0) //Si hay algún error en el ModelState, devuelve un error
+            {
+                return BadRequest(new ValidationProblemDetails(ModelState));
+            }
             var idLibro = reposicionForCreateDTO.ReposicionItems.Select(ri => ri.LibroId).ToList(); //Obtengo los id de los libros que vamos a reponer
             var libros = await _context.Libro.Where(l => idLibro.Contains(l.Id)).ToListAsync(); //Obtengo los libros que sean iguales con los id obtenidos antes
 
@@ -113,10 +116,12 @@ namespace AppForSEII.API.Controllers
                 var libro = libros.FirstOrDefault(l => l.Id == item.LibroId); //Buscamos el libro en la lista de libros que hemos obtenido antes, si no lo encuentra, devuelve un error
                 if (libro == null)
                 {
-                    return BadRequest($"No se encontró un libro con ID: {item.LibroId}");
+                    ModelState.AddModelError("ReposicionItems", $"No se encontró un libro con ID: {item.LibroId}");
+                    return BadRequest(new ValidationProblemDetails(ModelState));
                 }
                 else if(libro.Stock > 0){
-                    return BadRequest($"El libro con ID: {item.LibroId} tiene stock disponible, no se peude reponer.");
+                    ModelState.AddModelError("ReposicionItems", $"El libro con ID: {item.LibroId} tiene stock disponible, no se peude reponer.");
+                    return BadRequest(new ValidationProblemDetails(ModelState));
                 }
                 else
                 {
