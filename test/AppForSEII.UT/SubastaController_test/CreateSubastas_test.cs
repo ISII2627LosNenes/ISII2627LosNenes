@@ -92,10 +92,10 @@ namespace AppForSEII.UT.SubastaController_test
             return allTests;
         }
 
-        [Theory]
+        [Theory] //evaluamos varios casos de prueba con la misma función
         [Trait("LevelTesting", "Unit Testing")]
         [Trait("Database", "WithoutFixture")]
-        [MemberData(nameof(TestCasesFor_CreateSubasta_Error))]
+        [MemberData(nameof(TestCasesFor_CreateSubasta_Error))] //Llama a la funcion TestCasesFor_CreateSubasta_Error que recibe los parametros de los new object{}
         public async Task CreateSubasta_Error_test(SubastaForCreateDTO subastaDTO, string errorExpected)
         {
             // Arrange
@@ -135,12 +135,13 @@ namespace AppForSEII.UT.SubastaController_test
             );
 
             // ID = 1 porque la base de datos de test está vacía antes de este post
+            // Creamos el DTO esperado para la respuesta, con la fecha de subasta que se generará en el controlador
             var expectedSubastaDetailDTO = new SubastaDetailDTO(
                 1, _nombreCliente, _apellidosCliente, _telefono, 25m, DateTime.Now,
                 "Descripción generada desde test", itemsDto
             );
 
-            // Act
+            // Act: Disparamos la acción real que queremos evaluar (CreateSubasta)
             var result = await controller.CreateSubasta(subastaDTO);
 
             // Assert

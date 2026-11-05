@@ -20,6 +20,7 @@ namespace AppForSEII.UT.SubastaController_test
             var editorial = new Editorial { Nombre = "Minotauro" };
             var visa = new Visa("4532015112830366", "12/28");
 
+            //creamos un usuario ficticio para la subasta
             ApplicationUser user = new ApplicationUser("3", "Peter", "Jackson", "peter@uclm.es")
             {
                 Name = "Peter",
@@ -30,7 +31,7 @@ namespace AppForSEII.UT.SubastaController_test
             //CREAMOS EL LIBRO 
             var libro = new Libro
             {
-                Titulo = "Dune",
+                Titulo = "Dune",            
                 TipoLibro = "Tapa Blanda",
                 Autor = "Frank Herbert",
                 CalificacionMedia = 5,
@@ -61,6 +62,8 @@ namespace AppForSEII.UT.SubastaController_test
             _context.Subasta.Add(subasta);
             _context.SaveChanges();
         }
+//  Ahora ya tenemos una subasta en la base de datos de prueba, con un libro y un usuario ficticio, para poder hacer las pruebas unitarias
+
         [Fact]
         [Trait("Database", "WithoutFixture")]
         [Trait("LevelTesting", "Unit Testing")]
@@ -72,7 +75,7 @@ namespace AppForSEII.UT.SubastaController_test
 
             var controller = new SubastaController(_context, logger);
 
-            // Act
+            // Act. lo hacemos con un id que no existe en la base de datos de prueba (0)
             var result = await controller.GetSubastas(0);
 
             // Assert
@@ -82,11 +85,13 @@ namespace AppForSEII.UT.SubastaController_test
 
 
         [Fact]
-        [Trait("LevelTesting", "Unit Testing")]
-        [Trait("Database", "WithoutFixture")]
+        [Trait("LevelTesting", "Unit Testing")] //Asigna una categoría a la prueba indicando que es de nivel unitario.
+        [Trait("Database", "WithoutFixture")] //Asigna una segunda categoría técnica indicando que esta prueba no utiliza un contexto de base de datos compartido
         public async Task GetSubasta_Found_test()
         {
-            // Arrange
+            // Arrange: Configuramos los objetos y dependencias que el controlador necesita para funcionar.
+            // Creamos un simulacro (Mock) del ILogger porque el controlador lo exige en su constructor, pero en una prueba no queremos generar archivos de log reales.
+            //Estas linas no se tocan
             var mock = new Mock<ILogger<SubastaController>>();
             ILogger<SubastaController> logger = mock.Object;
             var controller = new SubastaController(_context, logger);

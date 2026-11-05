@@ -13,6 +13,16 @@ namespace AppForSEII.UT.SubastaController_test
 {
     public class GetLibrosParaSubastar_test : AppForSEII4SqliteUT
     {
+        /*
+            En el constructor añado las instancias que voy a usar/voy a tener en la base de datos de prueba
+
+            Añado todo lo necesario para poder hacer la prueba en este caso como necesito los libros (por lo tanto tambien generos y editoriales)
+            Solo creo estas instancias y no es necesario crear ninguna más
+            Los libros luego seran utilizados para la salida (dependiendo si nos pasan genero y/o tipoLibro) y compararlos con los DTOs que les pasemos
+
+
+
+        */
         public GetLibrosParaSubastar_test()
         {
             var generos = new List<Genero>() {
