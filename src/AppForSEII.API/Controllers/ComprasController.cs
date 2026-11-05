@@ -189,8 +189,8 @@ namespace AppForSEII.API.Controllers
             var compraDetailDTO = new ComprasDetailDTO(
                 nuevaCompra.Id,
                 nuevaCompra.FechaCompra,
-                user.Name,
-                user.Surname,
+                nuevaCompra.Cliente.Name,
+                nuevaCompra.Cliente.Surname,
                 nuevaCompra.Direccion,
                 compraForCreate.Telefono,
                 metodoPago.GetType().Name,
