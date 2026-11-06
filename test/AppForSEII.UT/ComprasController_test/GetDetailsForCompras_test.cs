@@ -12,12 +12,11 @@ namespace AppForSEII.UT.ComprasController_test
         {
             // 1. ARRANGEMENT DE LA BASE DE DATOS FALSA (SQLite)
             //Instancio las entidades asegurandome de rellenar los campos obligatorios (NOT NULL)
-            var genero = new Genero { Nombre = "Ciencia Ficción" };
-            var editorial = new Editorial { Nombre = "Ediciones Nova" };
-            var metodoPago = new Visa { NumeroTarjeta = "4532015112830366", FechaVencimiento = "12/28" }; 
-            var cliente = new ApplicationUser { Id = "1", Name = "Elena", Surname = "Navarro Martínez", PhoneNumber = "600111222" };
-            var libro = new Libro { Titulo = "Dune", Stock = 50, PrecioCompra = 19.99m, Genero = genero, Editorial = editorial, TipoLibro = "Tapa Blanda", Autor = "Frank Herbert"};
-
+            var genero = new Genero(1, "Ciencia Ficción");
+            var editorial = new Editorial(1, "Ediciones Nova");
+            var metodoPago = new Visa("4532015112830366", "12/28");
+            var cliente = new ApplicationUser("1", "Elena", "Navarro Martínez", "600111222", "elena@uclm.es");
+            var libro = new Libro(1, "Dune", 50, 19.99m, genero, editorial, new DateTime(1965, 8, 1), "Tapa Blanda", "Frank Herbert");
 
             //Creo la compra usando estas entidades creadas
             var compraGuardada = new Compra(DateTime.Now, new List<CompraItem>(), "DESC10", cliente, metodoPago, "Calle Mayor 10, Albacete");

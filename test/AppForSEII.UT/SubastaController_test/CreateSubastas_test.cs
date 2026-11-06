@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace AppForSEII.UT.SubastaController_test
 {
 
-public class CreateSubastas_test : AppForSEII4SqliteUT
+    public class CreateSubastas_test : AppForSEII4SqliteUT
     {
         // Constantes para reutilizar en todos los tests (igual que en tu ejemplo)
         private const string _nombreCliente = "Peter";
@@ -24,7 +24,7 @@ public class CreateSubastas_test : AppForSEII4SqliteUT
         private const string _libro2Titulo = "Patrones de Diseño";
         private const string _libro2Autor = "Erich Gamma";
 
-        private const string _libro2Editorial = "Addison-Wesley"; 
+        private const string _libro2Editorial = "Addison-Wesley";
 
        public CreateSubastas_test()
         {
@@ -108,6 +108,8 @@ public class CreateSubastas_test : AppForSEII4SqliteUT
             var subastaDescCorta = new SubastaForCreateDTO(_nombreCliente, _apellidosCliente, _telefono, _metodoPagoId, "corta", subastaItemsOk);
 
             // 3. Error: Usuario no registrado (Le pasamos descripción null para cubrir la rama vacía de la línea 74)
+            
+            // 3. Error: Usuario no registrado (Le pasamos descripción null para cubrir la rama vacía)
             var subastaUsuarioMal = new SubastaForCreateDTO("Usuario", "Falso", _telefono, _metodoPagoId, null, subastaItemsOk);
 
             // 4. Error: Libro sin stock
@@ -122,6 +124,7 @@ public class CreateSubastas_test : AppForSEII4SqliteUT
             var subastaDescLarga = new SubastaForCreateDTO(_nombreCliente, _apellidosCliente, _telefono, _metodoPagoId, new string('A', 105), subastaItemsOk);
 
             // 7. Error: Método de pago no existe (ID 999) 
+            // 6. Error: Método de pago no existe (ID 999 no está en el constructor)
             var subastaPagoMal = new SubastaForCreateDTO(_nombreCliente, _apellidosCliente, _telefono, 999, "Descripción muy larga válida", subastaItemsOk);
 
             var allTests = new List<object[]>
@@ -138,10 +141,10 @@ public class CreateSubastas_test : AppForSEII4SqliteUT
             return allTests;
         }
 
-        [Theory]
+        [Theory] //evaluamos varios casos de prueba con la misma función
         [Trait("LevelTesting", "Unit Testing")]
         [Trait("Database", "WithoutFixture")]
-        [MemberData(nameof(TestCasesFor_CreateSubasta_Error))]
+        [MemberData(nameof(TestCasesFor_CreateSubasta_Error))] //Llama a la funcion TestCasesFor_CreateSubasta_Error que recibe los parametros de los new object{}
         public async Task CreateSubasta_Error_test(SubastaForCreateDTO subastaDTO, string errorExpected)
         {
             // Arrange
@@ -181,12 +184,13 @@ public class CreateSubastas_test : AppForSEII4SqliteUT
             );
 
             // ID = 1 porque la base de datos de test está vacía antes de este post
+            // Creamos el DTO esperado para la respuesta, con la fecha de subasta que se generará en el controlador
             var expectedSubastaDetailDTO = new SubastaDetailDTO(
                 1, _nombreCliente, _apellidosCliente, _telefono, 25m, DateTime.Now,
                 "Descripción generada desde test", itemsDto
             );
 
-            // Act
+            // Act: Disparamos la acción real que queremos evaluar (CreateSubasta)
             var result = await controller.CreateSubasta(subastaDTO);
 
             // Assert

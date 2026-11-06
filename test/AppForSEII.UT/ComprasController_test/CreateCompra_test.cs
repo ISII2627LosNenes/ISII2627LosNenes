@@ -15,12 +15,12 @@ namespace AppForSEII.UT.ComprasController_test
         {
             
             // 1. ARRANGEMENT DE LA BASE DE DATOS (Catálogo inicial)
-            var genero = new Genero { Nombre = "Ciencia Ficción" };
-            var editorial = new Editorial { Nombre = "Ediciones Nova" };
-            var metodoPago = new Visa { NumeroTarjeta = "4532015112830366", FechaVencimiento = "12/28" }; 
-            var cliente = new ApplicationUser { Id = "1", Name = _nombre, Surname = _apellidos, PhoneNumber = "600111222" };
+            var genero = new Genero(1, "Ciencia Ficción");
+            var editorial = new Editorial(1, "Ediciones Nova");
+            var metodoPago = new Visa("4532015112830366", "12/28"); 
+            var cliente = new ApplicationUser("1", _nombre, _apellidos, "600111222", "elena@uclm.es");
 
-            var libro = new Libro { Id = 1, Titulo = "Dune", Stock = 50, PrecioCompra = 19.99m, Genero = genero, Editorial = editorial, TipoLibro = "Tapa Blanda", Autor = "Frank Herbert" };
+            var libro = new Libro(1, "Dune", 50, 19.99m, genero, editorial, new DateTime(1965, 8, 1), "Tapa Blanda", "Frank Herbert");
 
             _context.AddRange(genero, editorial, metodoPago, cliente, libro);
             _context.SaveChanges();
@@ -31,10 +31,14 @@ namespace AppForSEII.UT.ComprasController_test
         public static IEnumerable<object[]> TestCasesFor_CreateCompra_Errors()
         {
             // Mock del item valido para Dune (ID 1, Cantidad 2)
-            var itemValido = new CompraItemDTO(1, "Dune", "Ciencia Ficción", "Ediciones Nova", 2, 19.99m); 
+            var itemValido = new CompraItemDTO(1, "Dune", "Ciencia Ficción", "Ediciones Nova", 2, 19.99m);
 
-            // Caso 1: Carrito vacío (Lista vacía)
+            // CASO 1.1: Carrito nulo (no envía ni siquiera la lista)
+            var compraNula = new CompraForCreateDTO(_nombre, _apellidos, "Calle Mayor", "600111222", _metodoPago, "DESC10", null);
+
+            // Caso 1.2: Carrito vacío (Lista vacía)
             var compraSinItems = new CompraForCreateDTO(_nombre, _apellidos, "Calle Mayor", "600111222", _metodoPago, "DESC10", new List<CompraItemDTO>());
+
 
             // Caso 2: Usuario inventado que no existe en la BD
             var compraUsuarioFalso = new CompraForCreateDTO("Víctor", "Zaragoza", "Calle Mayor", "600111222", _metodoPago, "DESC10", new List<CompraItemDTO> { itemValido });
@@ -53,6 +57,7 @@ namespace AppForSEII.UT.ComprasController_test
             // Empaquetamos los DTOs falsos junto a los mensajes de error EXACTOS que hay en el controlador
             var allTests = new List<object[]>
             {
+                new object[] { compraNula, "¡Error! Debes incluir al menos un libro en tu carrito de compra." },
                 new object[] { compraSinItems, "¡Error! Debes incluir al menos un libro en tu carrito de compra." },
                 new object[] { compraUsuarioFalso, "¡Error! El usuario no está registrado o los datos no coinciden." },
                 new object[] { compraPagoFalso, "¡Error! El método de pago 'Revolut' no es válido." },
