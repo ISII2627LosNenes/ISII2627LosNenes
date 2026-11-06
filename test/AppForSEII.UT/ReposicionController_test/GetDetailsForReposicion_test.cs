@@ -81,7 +81,7 @@ namespace AppForSEII.UT.ReposicionController_test
         [Fact]
         [Trait("Database", "WithoutFixture")] //Es una base de datos de mentira, cada test es aisaldo
         [Trait("LevelTesting","Unit Testing")] //Se hace el test unitario
-        public async Task GetDetailsForReposicion_NotFound_test()
+        public async Task GetDetailsForReposicion_Found_test()
         {
             //Preparacion o arrange
             //El controlador pide un logger, pero usamos mock que no hace nada, solo es para que compile
@@ -108,5 +108,22 @@ namespace AppForSEII.UT.ReposicionController_test
             var reposicionActual = Assert.IsType<ReposicionDetailDTO>(resultadobien.Value) ; //Comprobamos que el valor devuelto sea del tipo ReposicionDetailDTO
             Assert.Equal(reposicionesperada, reposicionActual); //Comprobamos que el valor devuelto sea igual al que esperabamos
         }
+        [Fact]
+        [Trait("Database", "WithoutFixture")]
+        [Trait("LevelTesting", "Unit Testing")]
+        public async Task GetDetailsForReposicion_NotFound_test()
+        {
+            //Arrange
+            var mock = new Mock<ILogger<ReposicionController>>();
+            ILogger<ReposicionController> logger = mock.Object;
+
+            var controller = new ReposicionController(_context, logger);
+            //Act. lo unico que tiene de diferente es que llamo a la funcion con 0 y como no existe
+            //da null y NotFound 
+            var result = await controller.GetDetailsForReposicion(99);
+
+            //Assert: comprobamos que en el result sea NotFound
+            Assert.IsType<NotFoundResult>(result);
+    }
     }
 }

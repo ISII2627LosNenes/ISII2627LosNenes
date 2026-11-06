@@ -17,12 +17,17 @@ namespace AppForSEII.API.DTOs.ReposicionDTOs
             Comentario = comentario;
             ReposicionItems = reposicionItems;
         }
+        [Required(ErrorMessage = "El título de la reposición es obligatorio")]
         public string TituloRepo {get;set;}
+        [Required(ErrorMessage = "El nombre del administrador es obligatorio")]
         public string NombreAdmin { get; set; }
+        [Required(ErrorMessage = "El primer apellido del administrador es obligatorio")]
         public string Papellido { get; set; }
+        [Required(ErrorMessage = "El segundo apellido del administrador es obligatorio")]
         public string Sapellido { get; set; }
+        [Required(ErrorMessage = "El teléfono del administrador es obligatorio")]
         public string TelefonoAdmin { get; set; }
-        [Required]
+        [Required(ErrorMessage = "El método de pago es obligatorio")]
         public string MetodoPago { get; set; }
         public string? Comentario { get; set; }
         [Required]
@@ -37,7 +42,7 @@ namespace AppForSEII.API.DTOs.ReposicionDTOs
             }
         }
 
-        public override bool Equals(object? obj)
+        /*public override bool Equals(object? obj)
         {
             return obj is ReposicionForCreateDTO dTO &&
                    TituloRepo == dTO.TituloRepo &&
@@ -48,21 +53,11 @@ namespace AppForSEII.API.DTOs.ReposicionDTOs
                    MetodoPago == dTO.MetodoPago &&
                    Comentario == dTO.Comentario &&
                    ReposicionItems.SequenceEqual(dTO.ReposicionItems);
-        }
-        public override int GetHashCode()
-        {
-            var hash = new HashCode();
-            hash.Add(TituloRepo);
-            hash.Add(NombreAdmin);
-            hash.Add(Papellido);
-            hash.Add(Sapellido);
-            hash.Add(TelefonoAdmin);
-            hash.Add(MetodoPago);
-            hash.Add(Comentario);
-            foreach (var item in ReposicionItems){
-                hash.Add(item);
-            }
-            return hash.ToHashCode();
+        }*/
+        public override bool Equals(object? obj) => obj is ReposicionForCreateDTO dTO && TituloRepo == dTO.TituloRepo && NombreAdmin == dTO.NombreAdmin && Papellido == dTO.Papellido && Sapellido == dTO.Sapellido && TelefonoAdmin == dTO.TelefonoAdmin && MetodoPago == dTO.MetodoPago && Comentario == dTO.Comentario && ReposicionItems.SequenceEqual(dTO.ReposicionItems);
+        public override int GetHashCode() {
+            return HashCode.Combine(TituloRepo,NombreAdmin,Papellido,Sapellido,TelefonoAdmin,MetodoPago,Comentario,ReposicionItems);
+            
         }
     }
 }
