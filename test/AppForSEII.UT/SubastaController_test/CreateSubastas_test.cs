@@ -14,7 +14,7 @@ namespace AppForSEII.UT.SubastaController_test
         // Constantes para reutilizar en todos los tests (igual que en tu ejemplo)
         private const string _nombreCliente = "Peter";
         private const string _apellidosCliente = "Jackson";
-        private const int _telefono = 611223344;
+        private const string _telefono = "611223344";
         private const int _metodoPagoId = 1;
 
         private const string _libro1Titulo = "Dune";
@@ -26,24 +26,68 @@ namespace AppForSEII.UT.SubastaController_test
 
         private const string _libro2Editorial = "Addison-Wesley";
 
-        public CreateSubastas_test()
+       public CreateSubastas_test()
         {
-            var genero = new Genero { Nombre = "Ciencia Ficción" };
-            var editorial = new Editorial { Nombre = _libro1Editorial };
+            // Asignamos Ids explícitos a Género y Editorial para pasarlos al constructor de Libro
+            var genero = new Genero { Id = 1, Nombre = "Ciencia Ficción" };
+            var editorial = new Editorial { Id = 1, Nombre = _libro1Editorial };
+            
             var visa = new Visa("4532015112830366", "12/28") { Id = _metodoPagoId };
+            
             ApplicationUser user = new ApplicationUser("3", _nombreCliente, _apellidosCliente, "peter@uclm.es")
             {
                 Name = _nombreCliente,
                 Surname = _apellidosCliente,
-                PhoneNumber = _telefono.ToString()
+                PhoneNumber = _telefono
             };
 
             var libros = new List<Libro>()
             {
                 // Libro 1: Disponible (Stock = 10)
-                new Libro { Titulo = _libro1Titulo, Autor = _libro1Autor, Editorial = editorial, Genero = genero, Stock = 10, PrecioPuja = 10m, TipoLibro = "Tapa Blanda" },
+                new Libro(
+                    1,                                // id
+                    genero,                           // genero
+                    1,                                // generoId
+                    editorial,                        // editorial
+                    1,                                // editorialId
+                    _libro1Titulo,                    // titulo
+                    "Tapa Blanda",                    // tipoLibro
+                    _libro1Autor,                     // autor
+                    5,                                // calificacionMedia
+                    DateTime.Now.AddDays(10),         // fechaSubasta
+                    new DateTime(1965, 8, 1),         // fechaLanzamiento
+                    15.00m,                           // precioCompra
+                    10m,                              // precioPuja (importante para el test)
+                    12.00m,                           // precioReposicion
+                    10,                               // stock (importante para el test)
+                    new List<CompraItem>(),           // compraItems
+                    new List<ResenaItem>(),           // resenaItems
+                    new List<SubastaItem>(),          // subastaItems
+                    new List<ReposicionItem>()        // reposicionItems
+                ),
+
                 // Libro 2: NO Disponible (Stock = 0) para forzar el error
-                new Libro { Titulo = _libro2Titulo, Autor = _libro2Autor, Editorial = editorial, Genero = genero, Stock = 0, PrecioPuja = 20m, TipoLibro = "Tapa Dura" }
+                new Libro(
+                    2,                                // id
+                    genero,                           // genero
+                    1,                                // generoId
+                    editorial,                        // editorial
+                    1,                                // editorialId
+                    _libro2Titulo,                    // titulo
+                    "Tapa Dura",                      // tipoLibro
+                    _libro2Autor,                     // autor
+                    5,                                // calificacionMedia
+                    DateTime.Now.AddDays(15),         // fechaSubasta
+                    new DateTime(1994, 10, 21),       // fechaLanzamiento
+                    25.00m,                           // precioCompra
+                    20m,                              // precioPuja (importante para el test)
+                    22.00m,                           // precioReposicion
+                    0,                                // stock = 0 (importante para el test)
+                    new List<CompraItem>(),           // compraItems
+                    new List<ResenaItem>(),           // resenaItems
+                    new List<SubastaItem>(),          // subastaItems
+                    new List<ReposicionItem>()        // reposicionItems
+                )
             };
 
             _context.ApplicationUsers.Add(user);
@@ -63,6 +107,7 @@ namespace AppForSEII.UT.SubastaController_test
             // 2. Error: Descripción demasiado corta (< 20 caracteres)
             var subastaDescCorta = new SubastaForCreateDTO(_nombreCliente, _apellidosCliente, _telefono, _metodoPagoId, "corta", subastaItemsOk);
 
+            // 3. Error: Usuario no registrado (Le pasamos descripción null para cubrir la rama vacía de la línea 74)
             
             // 3. Error: Usuario no registrado (Le pasamos descripción null para cubrir la rama vacía)
             var subastaUsuarioMal = new SubastaForCreateDTO("Usuario", "Falso", _telefono, _metodoPagoId, null, subastaItemsOk);
@@ -75,17 +120,21 @@ namespace AppForSEII.UT.SubastaController_test
             var itemsPujaMal = new List<SubastaItemDTO>() { new SubastaItemDTO(_libro1Titulo, _libro1Autor, _libro1Editorial, 0m, "Mi puja") };
             var subastaPujaMal = new SubastaForCreateDTO(_nombreCliente, _apellidosCliente, _telefono, _metodoPagoId, "Descripción muy larga válida", itemsPujaMal);
 
+            // 6. Error: Descripción demasiado larga (> 100 caracteres) 
+            var subastaDescLarga = new SubastaForCreateDTO(_nombreCliente, _apellidosCliente, _telefono, _metodoPagoId, new string('A', 105), subastaItemsOk);
+
+            // 7. Error: Método de pago no existe (ID 999) 
             // 6. Error: Método de pago no existe (ID 999 no está en el constructor)
             var subastaPagoMal = new SubastaForCreateDTO(_nombreCliente, _apellidosCliente, _telefono, 999, "Descripción muy larga válida", subastaItemsOk);
 
             var allTests = new List<object[]>
             {
-                // Input para CreateSubasta - Error esperado
                 new object[] { subastaNoItems, "Error! Debes incluir al menos un libro para subastar" },
                 new object[] { subastaDescCorta, "Error! La descripción debe tener entre 20 y 100 caracteres" },
                 new object[] { subastaUsuarioMal, "Error! El cliente no está registrado" },
                 new object[] { subastaLibroSinStock, $"Error! El libro '{_libro2Titulo}' no está disponible para subasta (stock=0)" },
                 new object[] { subastaPujaMal, $"Error! El precio de puja para '{_libro1Titulo}' debe ser mayor que 0" },
+                new object[] { subastaDescLarga, "Error! La descripción debe tener entre 20 y 100 caracteres" }, // Faltaba este
                 new object[] { subastaPagoMal, "Error! El método de pago es obligatorio y debe existir" }
             };
 

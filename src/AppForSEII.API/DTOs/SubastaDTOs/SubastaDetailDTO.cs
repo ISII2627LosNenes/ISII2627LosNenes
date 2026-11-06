@@ -11,7 +11,7 @@ namespace AppForSEII.API.DTOs.SubastaDTOs
             SubastaItems = new List<SubastaItemDTO>();
         }
 
-        public SubastaDetailDTO(int id, string nombreCliente, string apellidosCliente, int telefono, 
+        public SubastaDetailDTO(int id, string nombreCliente, string apellidosCliente, string telefono, 
             decimal precioTotal, DateTime fechaSubasta, string? descripcion, IList<SubastaItemDTO> subastaItems)
         {
             Id = id;
@@ -27,7 +27,7 @@ namespace AppForSEII.API.DTOs.SubastaDTOs
         public int Id { get; set; }
         public string NombreCliente { get; set; } = null!;
         public string ApellidosCliente { get; set; } = null!;
-        public int Telefono { get; set; }
+        public string Telefono { get; set; } = null!;
         public decimal PrecioTotal { get; set; }
         public DateTime FechaSubasta { get; set; }
         public string? Descripcion { get; set; }

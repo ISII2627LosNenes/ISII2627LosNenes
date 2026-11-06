@@ -9,7 +9,7 @@ namespace AppForSEII.API.DTOs.SubastaDTOs
             SubastaItems = new List<SubastaItemDTO>();
         }
 
-        public SubastaForCreateDTO(string nombreCliente, string apellidosCliente, int telefono, int metodoPago, string? descripcion, IList<SubastaItemDTO> subastaItems)
+        public SubastaForCreateDTO(string nombreCliente, string apellidosCliente, string telefono, int metodoPago, string? descripcion, IList<SubastaItemDTO> subastaItems)
         {
             NombreCliente = nombreCliente ;
             ApellidosCliente = apellidosCliente ;
@@ -26,7 +26,7 @@ namespace AppForSEII.API.DTOs.SubastaDTOs
         public string ApellidosCliente { get; set; } = null!;
 
         [Required(ErrorMessage = "El teléfono es obligatorio")]
-        public int Telefono { get; set; }
+        public string Telefono { get; set; } = null!;
 
         [Required(ErrorMessage = "El método de pago es obligatorio")]
         public int MetodoPago { get; set; }
