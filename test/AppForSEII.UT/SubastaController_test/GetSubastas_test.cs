@@ -96,7 +96,7 @@ namespace AppForSEII.UT.SubastaController_test
                 1,
                 "Peter",
                 "Jackson",
-                611223344,
+                "611223344",
                 20.00m,
                 DateTime.Now, 
                 "Puja por lote de ciencia ficción",

@@ -36,7 +36,7 @@ namespace AppForSEII.API.Controllers
                     s.Id,
                     s.Cliente.Name,
                     s.Cliente.Surname,
-                    Convert.ToInt32(s.Cliente.PhoneNumber),
+                    s.Cliente.PhoneNumber,
                     s.PrecioSubasta,
                     s.FechaSubasta,
                     s.Descripcion,
@@ -166,7 +166,7 @@ namespace AppForSEII.API.Controllers
                 subastaForCreate.Telefono,
                 subasta.PrecioSubasta,
                 subasta.FechaSubasta,
-                subasta.Descripcion ?? "",
+                subasta.Descripcion,
                 subastaForCreate.SubastaItems
             );
 
