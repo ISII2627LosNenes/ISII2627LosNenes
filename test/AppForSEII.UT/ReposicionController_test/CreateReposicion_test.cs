@@ -71,13 +71,11 @@ namespace AppForSEII.UT.ReposicionController_test
         {
             var itemConStock = new ReposicionItemDTO(2, "", "", 10, 15.0m);
             var itemSinStock = new ReposicionItemDTO(1, "", "", 10, 15.0m);
-            
             var repoConStockDisponible = new ReposicionForCreateDTO("Título", "Elena", "Navarro", "Martínez", "967599200", "Visa", "Comentario", new List<ReposicionItemDTO> { itemConStock });
             var repoSinItems = new ReposicionForCreateDTO("Título", "Elena", "Navarro", "Martínez", "967599200", "Visa", "Comentario", new List<ReposicionItemDTO>());
             var admin = new ReposicionForCreateDTO("Título", "AdminInexistente", "Navarro", "Martínez", "967599200", "Visa", "Comentario", new List<ReposicionItemDTO> { itemSinStock });
             var visa = new ReposicionForCreateDTO("Título", "Elena", "Navarro", "Martínez", "967599200", "MetodoPagoInexistente", "Comentario", new List<ReposicionItemDTO> { itemSinStock });
             var libro = new ReposicionForCreateDTO("Título", "Elena", "Navarro", "Martínez", "967599200", "Visa", "Comentario", new List<ReposicionItemDTO> { new ReposicionItemDTO(999, "", "", 0, 15.0m) });
-            
 
             var allTest = new List<object[]>
             {
@@ -148,11 +146,13 @@ namespace AppForSEII.UT.ReposicionController_test
             var createdResult = Assert.IsType<CreatedAtActionResult>(resultado);
             //Vemos el ticket generado
             var reposicionDetailActual = Assert.IsType<ReposicionDetailDTO>(createdResult.Value);
+            
 
             // Ajustamos la fecha para la comparación, ya que la fecha generada en el controlador puede diferir ligeramente de la fecha esperada
             reposicionDetailActual.FechaReposicion = expectedReposicionDetailDTO.FechaReposicion; // Ajustamos la fecha para la comparación
             //Comprobamos que el ticket generado es igual al que esperabamos
             Assert.Equal(expectedReposicionDetailDTO, reposicionDetailActual);
+            
         }
         
     }

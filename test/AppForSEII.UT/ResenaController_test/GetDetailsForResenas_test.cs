@@ -99,7 +99,7 @@ public class GetDetailsForResenas_test : AppForSEII4SqliteUT
         var controller = new ResenaController(_context, logger);
         //Act. lo unico que tiene de diferente es que llamo a la funcion con 0 y como no existe
         //da null y NotFound 
-        var result = await controller.GetDetailsForResenas(0);
+        var result = await controller.GetDetailsForResenas(99);
 
         //Assert: comprobamos que en el result sea NotFound
         Assert.IsType<NotFoundResult>(result);
