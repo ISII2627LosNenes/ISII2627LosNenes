@@ -15,12 +15,10 @@ namespace AppForSEII.UT.SubastaController_test
     {
         public GetSubastas_test()
         {
-            //creamos las dependencias necesarias para crear una subasta
-            var genero = new Genero { Nombre = "Ciencia Ficción" };
-            var editorial = new Editorial { Nombre = "Minotauro" };
+            var genero = new Genero { Id = 1, Nombre = "Ciencia Ficción" };
+            var editorial = new Editorial { Id = 1, Nombre = "Minotauro" };
             var visa = new Visa("4532015112830366", "12/28");
 
-            //creamos un usuario ficticio para la subasta
             ApplicationUser user = new ApplicationUser("3", "Peter", "Jackson", "peter@uclm.es")
             {
                 Name = "Peter",
@@ -28,18 +26,13 @@ namespace AppForSEII.UT.SubastaController_test
                 PhoneNumber = "611223344"
             };
 
-            //CREAMOS EL LIBRO 
-            var libro = new Libro
-            {
-                Titulo = "Dune",            
-                TipoLibro = "Tapa Blanda",
-                Autor = "Frank Herbert",
-                CalificacionMedia = 5,
-                Stock = 50,
-                PrecioPuja = 10.00m,
-                Genero = genero,
-                Editorial = editorial
-            };
+            var libro = new Libro(
+                1, genero, 1, editorial, 1,
+                "Dune", "Tapa Blanda", "Frank Herbert", 5,
+                DateTime.Now.AddDays(10), new DateTime(1965, 8, 1),
+                19.99m, 10.00m, 12.00m, 50,
+                new List<CompraItem>(), new List<ResenaItem>(), new List<SubastaItem>(), new List<ReposicionItem>()
+            );
             //  Preparar la Subasta y su Item (Simulando lo que guarda CreateSubasta)
             var subasta = new Subasta(
                 1,
@@ -62,7 +55,7 @@ namespace AppForSEII.UT.SubastaController_test
             _context.Subasta.Add(subasta);
             _context.SaveChanges();
         }
-//  Ahora ya tenemos una subasta en la base de datos de prueba, con un libro y un usuario ficticio, para poder hacer las pruebas unitarias
+        //  Ahora ya tenemos una subasta en la base de datos de prueba, con un libro y un usuario ficticio, para poder hacer las pruebas unitarias
 
         [Fact]
         [Trait("Database", "WithoutFixture")]
@@ -103,7 +96,7 @@ namespace AppForSEII.UT.SubastaController_test
                 "Jackson",
                 "611223344",
                 20.00m,
-                DateTime.Now, 
+                DateTime.Now,
                 "Puja por lote de ciencia ficción",
                 new List<SubastaItemDTO>()
             );
