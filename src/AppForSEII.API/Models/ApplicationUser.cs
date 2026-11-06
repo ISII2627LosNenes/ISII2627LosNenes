@@ -18,6 +18,17 @@ public class ApplicationUser : IdentityUser
        
     }
 
+    // Constructor para los test de compras
+    public ApplicationUser(string id, string name, string surname, string phoneNumber, string userName)
+    {
+        Id = id;
+        Name = name;
+        Surname = surname;
+        PhoneNumber = phoneNumber;
+        UserName = userName;
+        Email = userName;
+    }
+
     [StringLength(50)]
     public string? Name {get;set;}
 
