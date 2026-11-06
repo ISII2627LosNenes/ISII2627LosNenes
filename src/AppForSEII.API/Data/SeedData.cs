@@ -260,6 +260,114 @@ namespace AppForSEII.API.Data
                 };
                 dbcontext.Libro.Add(libroReposicion);
             }
+            if (dbcontext.Libro.FirstOrDefault(l => l.Titulo == "Fundación") == null)
+            {
+                dbcontext.Libro.Add(new Libro
+                {
+                    Titulo = "Fundación",
+                    TipoLibro = "Edición Tapa Dura", // 17 caracteres
+                    Autor = "Isaac Asimov",
+                    CalificacionMedia = 5,
+                    FechaLanzamiento = new DateTime(1951, 6, 1),
+                    PrecioCompra = 22.50m,
+                    Stock = 0, // CRÍTICO: Stock a 0
+                    PrecioPuja = 11.00m,
+                    PrecioReposicion = 16.00m,
+                    GeneroId = generos[0].Id, // Ciencia Ficción
+                    EditorialId = editoriales[1].Id, // Ediciones Nova
+                    FechaSubasta = new DateTime(2026, 12, 5)
+                });
+            }
+            if (dbcontext.Libro.FirstOrDefault(l => l.Titulo == "El Nombre del Viento") == null)
+            {
+                dbcontext.Libro.Add(new Libro
+                {
+                    Titulo = "El Nombre del Viento",
+                    TipoLibro = "Tapa Blanda", // 11 caracteres
+                    Autor = "Patrick Rothfuss",
+                    CalificacionMedia = 5,
+                    FechaLanzamiento = new DateTime(2007, 3, 27),
+                    PrecioCompra = 25.00m,
+                    Stock = 0, // CRÍTICO: Stock a 0
+                    PrecioPuja = 12.00m,
+                    PrecioReposicion = 18.50m,
+                    GeneroId = generos[1].Id, // Fantasía Épica
+                    EditorialId = editoriales[3].Id, // Plaza & Janés
+                    FechaSubasta = new DateTime(2026, 12, 10)
+                });
+            }
+            if (dbcontext.Libro.FirstOrDefault(l => l.Titulo == "El Médico") == null)
+            {
+                dbcontext.Libro.Add(new Libro
+                {
+                    Titulo = "El Médico",
+                    TipoLibro = "Edición de Bolsillo", // 19 caracteres
+                    Autor = "Noah Gordon",
+                    CalificacionMedia = 4,
+                    FechaLanzamiento = new DateTime(1986, 8, 7),
+                    PrecioCompra = 21.00m,
+                    Stock = 0, // CRÍTICO: Stock a 0
+                    PrecioPuja = 10.00m,
+                    PrecioReposicion = 14.50m,
+                    GeneroId = generos[2].Id, // Novela Histórica
+                    EditorialId = editoriales[2].Id, // Alianza Editorial
+                    FechaSubasta = new DateTime(2026, 12, 12)
+                });
+            }
+            if (dbcontext.Libro.FirstOrDefault(l => l.Titulo == "It (Eso)") == null)
+            {
+                dbcontext.Libro.Add(new Libro
+                {
+                    Titulo = "It (Eso)",
+                    TipoLibro = "Edición Tapa Dura", // 17 caracteres
+                    Autor = "Stephen King",
+                    CalificacionMedia = 5,
+                    FechaLanzamiento = new DateTime(1986, 9, 15),
+                    PrecioCompra = 28.90m,
+                    Stock = 0, // CRÍTICO: Stock a 0
+                    PrecioPuja = 15.00m,
+                    PrecioReposicion = 21.00m,
+                    GeneroId = generos[3].Id, // Terror Psicológico
+                    EditorialId = editoriales[3].Id, // Plaza & Janés
+                    FechaSubasta = new DateTime(2026, 12, 15)
+                });
+            }
+            if (dbcontext.Libro.FirstOrDefault(l => l.Titulo == "Fahrenheit 451") == null)
+            {
+                dbcontext.Libro.Add(new Libro
+                {
+                    Titulo = "Fahrenheit 451",
+                    TipoLibro = "Edición Especial", // 16 caracteres
+                    Autor = "Ray Bradbury",
+                    CalificacionMedia = 4,
+                    FechaLanzamiento = new DateTime(1953, 10, 19),
+                    PrecioCompra = 18.00m,
+                    Stock = 0, // CRÍTICO: Stock a 0
+                    PrecioPuja = 9.00m,
+                    PrecioReposicion = 12.50m,
+                    GeneroId = generos[0].Id, // Ciencia Ficción
+                    EditorialId = editoriales[0].Id, // Minotauro
+                    FechaSubasta = new DateTime(2026, 12, 20)
+                });
+            } 
+            if (dbcontext.Libro.FirstOrDefault(l => l.Titulo == "Roma Soy Yo") == null)
+            {
+                dbcontext.Libro.Add(new Libro
+                {
+                    Titulo = "Roma Soy Yo",
+                    TipoLibro = "Edición Tapa Dura", // 17 caracteres
+                    Autor = "Santiago Posteguillo",
+                    CalificacionMedia = 4,
+                    FechaLanzamiento = new DateTime(2022, 4, 5),
+                    PrecioCompra = 23.90m,
+                    Stock = 0, // CRÍTICO: Stock a 0
+                    PrecioPuja = 12.00m,
+                    PrecioReposicion = 17.00m,
+                    GeneroId = generos[2].Id, // Novela Histórica
+                    EditorialId = editoriales[1].Id, // Ediciones Nova
+                    FechaSubasta = new DateTime(2026, 12, 22)
+                });
+            }
 
             dbcontext.SaveChanges();
         }
