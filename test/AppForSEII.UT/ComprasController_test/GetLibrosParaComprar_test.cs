@@ -11,19 +11,19 @@ namespace AppForSEII.UT.LibroController_test
         {
             // Arrange de la base de datos falsa
             // Creo los géneros y la editorial para crear los libros
-            var genero1 = new Genero { Id = 1, Nombre = "Ciencia Ficción" };
-            var genero2 = new Genero { Id = 2, Nombre = "Fantasía" };
-            var editorial = new Editorial { Id = 1, Nombre = "Ediciones Nova" };
+            var genero1 = new Genero(1, "Ciencia Ficción");
+            var genero2 = new Genero(2, "Fantasía");
+            var editorial = new Editorial(1, "Ediciones Nova");
 
             // Libro 1: Cumple todo, Stock = 10 y Precio = 15 
-            var libro1 = new Libro { Id = 1, Titulo = "Dune", Stock = 10, PrecioCompra = 15.00m, Genero = genero1, Editorial = editorial, FechaLanzamiento = new DateTime(1965, 8, 1), TipoLibro = "Tapa Blanda", Autor = "Frank Herbert" };
+            var libro1 = new Libro(1, "Dune", 10, 15.00m, genero1, editorial, new DateTime(1965, 8, 1), "Tapa Blanda", "Frank Herbert");
 
             // Libro 2: Para probar filros. Es más caro (25) y de otro género (Fantasía)
-            var libro2 = new Libro { Id = 2, Titulo = "El Señor de los Anillos", Stock = 5, PrecioCompra = 25.00m, Genero = genero2, Editorial = editorial, FechaLanzamiento = new DateTime(1954, 7, 29), TipoLibro = "Tapa Dura", Autor = "J.R.R. Tolkien" };
+            var libro2 = new Libro(2, "El Señor de los Anillos", 5, 25.00m, genero2, editorial, new DateTime(1954, 7, 29), "Tapa Dura", "J.R.R. Tolkien");
 
             // Libro 3: TIENE STOCK CERO. Como mi controlador tiene un .Where(l => l.Stock > 0), este libro nunca debe aparecer.
-            var libro3 = new Libro { Id = 3, Titulo = "Libro Agotado", Stock = 0, PrecioCompra = 10.00m, Genero = genero1, Editorial = editorial, FechaLanzamiento = new DateTime(2000, 1, 1), TipoLibro = "Bolsillo", Autor = "Anónimo" };
-
+            var libro3 = new Libro(3, "Libro Agotado", 0, 10.00m, genero1, editorial, new DateTime(2000, 1, 1), "Bolsillo", "Anónimo");
+            
             _context.AddRange(genero1, genero2, editorial, libro1, libro2, libro3);
             _context.SaveChanges();
 

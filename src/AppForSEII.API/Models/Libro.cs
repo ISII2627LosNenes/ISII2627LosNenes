@@ -32,6 +32,20 @@ namespace AppForSEII.API.Models
             ReposicionItems = reposicionItems;
         }
 
+        //Constructor para el caso de uso Comprar
+        public Libro( int id, string titulo, int stock, decimal precioCompra, Genero genero, Editorial editorial, DateTime fechaLanzamiento, string tipoLibro, string autor)
+        {
+            Id = id;
+            Titulo = titulo;
+            Stock = stock;
+            PrecioCompra = precioCompra;
+            Genero = genero;
+            Editorial = editorial;
+            FechaLanzamiento = fechaLanzamiento;
+            TipoLibro = tipoLibro;
+            Autor = autor;
+        }
+
         [Key]
         public int Id{get;set;}
 

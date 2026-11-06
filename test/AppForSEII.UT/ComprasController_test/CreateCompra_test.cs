@@ -15,12 +15,12 @@ namespace AppForSEII.UT.ComprasController_test
         {
             
             // 1. ARRANGEMENT DE LA BASE DE DATOS (Catálogo inicial)
-            var genero = new Genero { Nombre = "Ciencia Ficción" };
-            var editorial = new Editorial { Nombre = "Ediciones Nova" };
-            var metodoPago = new Visa { NumeroTarjeta = "4532015112830366", FechaVencimiento = "12/28" }; 
-            var cliente = new ApplicationUser { Id = "1", Name = _nombre, Surname = _apellidos, PhoneNumber = "600111222" };
+            var genero = new Genero(1, "Ciencia Ficción");
+            var editorial = new Editorial(1, "Ediciones Nova");
+            var metodoPago = new Visa("4532015112830366", "12/28"); 
+            var cliente = new ApplicationUser("1", _nombre, _apellidos, "600111222", "elena@uclm.es");
 
-            var libro = new Libro { Id = 1, Titulo = "Dune", Stock = 50, PrecioCompra = 19.99m, Genero = genero, Editorial = editorial, TipoLibro = "Tapa Blanda", Autor = "Frank Herbert" };
+            var libro = new Libro(1, "Dune", 50, 19.99m, genero, editorial, new DateTime(1965, 8, 1), "Tapa Blanda", "Frank Herbert");
 
             _context.AddRange(genero, editorial, metodoPago, cliente, libro);
             _context.SaveChanges();
