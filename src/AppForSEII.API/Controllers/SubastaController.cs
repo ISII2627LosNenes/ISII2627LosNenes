@@ -96,6 +96,9 @@ namespace AppForSEII.API.Controllers
                 if (metodoPago == null)
                     ModelState.AddModelError("MetodoPago", "Error! El método de pago es obligatorio y debe existir");
 
+                if (subastaForCreate.NombreCliente.Equals("Pepe") || subastaForCreate.NombreCliente.Equals("Paco"))
+                    ModelState.AddModelError("nombre","¡Error!, los Pacos y los Pepes no pueden pujar");
+
                 if (ModelState.ErrorCount > 0)
                     return BadRequest(new ValidationProblemDetails(ModelState));
 
@@ -106,6 +109,8 @@ namespace AppForSEII.API.Controllers
                 .Include(l => l.Editorial) // <-- ESTO ES VITAL PARA QUE NO FALLE ABAJO
                  .Where(l => libroTitulos.Contains(l.Titulo) && l.Stock > 0)
                  .ToList();
+                
+              
 
                 //creo el objeto Subasta que es el que se guardará en la BD
                 Subasta subasta = new Subasta
@@ -138,7 +143,7 @@ namespace AppForSEII.API.Controllers
                     else
                     {
                         // Si el libro es válido y el precio de puja es correcto, crea la entidad intermedia 'SubastaItem' vinculando los libros a la subasta principal.
-                        subasta.SubastaItems.Add(new SubastaItem
+                        subasta.SubastaItems.Add(new SubastaItem //modificar
                         {
                             Libro = libro,
                             Subasta = subasta,
