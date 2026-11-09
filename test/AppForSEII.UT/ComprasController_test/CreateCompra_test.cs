@@ -54,6 +54,10 @@ namespace AppForSEII.UT.ComprasController_test
             var itemSinStock = new CompraItemDTO(1, "Dune", "Ciencia Ficción", "Ediciones Nova", 100, 19.99m);
             var compraSinStock = new CompraForCreateDTO(_nombre, _apellidos, "Calle Mayor", "600111222", _metodoPago, "DESC10", new List<CompraItemDTO> { itemSinStock });
 
+
+            //Caso del examen
+            var compraSinCalle = new CompraForCreateDTO(_nombre,_apellidos, "C/Rosario","600111222", _metodoPago, "DESC10",new List<CompraItemDTO> { itemValido });
+
             // Empaquetamos los DTOs falsos junto a los mensajes de error EXACTOS que hay en el controlador
             var allTests = new List<object[]>
             {
@@ -62,7 +66,8 @@ namespace AppForSEII.UT.ComprasController_test
                 new object[] { compraUsuarioFalso, "¡Error! El usuario no está registrado o los datos no coinciden." },
                 new object[] { compraPagoFalso, "¡Error! El método de pago 'Revolut' no es válido." },
                 new object[] { compraLibroFalso, "¡Error! El libro con ID 99 no existe en el catálogo." },
-                new object[] { compraSinStock, "¡Error! No hay suficiente stock para el libro 'Dune'." } 
+                new object[] { compraSinStock, "¡Error! No hay suficiente stock para el libro 'Dune'." },
+                new object[] { compraSinCalle, "¡Error! La dirección de envío debe contener la palabra Calle."} 
             };
 
             return allTests;
