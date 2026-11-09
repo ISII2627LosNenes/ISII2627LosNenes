@@ -127,6 +127,11 @@ namespace AppForSEII.UT.SubastaController_test
             // 6. Error: Método de pago no existe (ID 999 no está en el constructor)
             var subastaPagoMal = new SubastaForCreateDTO(_nombreCliente, _apellidosCliente, _telefono, 999, "Descripción muy larga válida", subastaItemsOk);
 
+            // error examen
+            var nombrePepe = new SubastaForCreateDTO("Pepe",_apellidosCliente,_telefono,_metodoPagoId,"Descripcion muy larga valida",subastaItemsOk);
+            var nombrePaco = new SubastaForCreateDTO("Paco",_apellidosCliente,_telefono,_metodoPagoId,"Descripcion muy larga valida",subastaItemsOk);
+
+
             var allTests = new List<object[]>
             {
                 new object[] { subastaNoItems, "Error! Debes incluir al menos un libro para subastar" },
@@ -134,8 +139,10 @@ namespace AppForSEII.UT.SubastaController_test
                 new object[] { subastaUsuarioMal, "Error! El cliente no está registrado" },
                 new object[] { subastaLibroSinStock, $"Error! El libro '{_libro2Titulo}' no está disponible para subasta (stock=0)" },
                 new object[] { subastaPujaMal, $"Error! El precio de puja para '{_libro1Titulo}' debe ser mayor que 0" },
-                new object[] { subastaDescLarga, "Error! La descripción debe tener entre 20 y 100 caracteres" }, // Faltaba este
-                new object[] { subastaPagoMal, "Error! El método de pago es obligatorio y debe existir" }
+                new object[] { subastaDescLarga, "Error! La descripción debe tener entre 20 y 100 caracteres" }, 
+                new object[] { subastaPagoMal, "Error! El método de pago es obligatorio y debe existir" },
+                new object[] {nombrePepe, "¡Error!, los Pacos y los Pepes no pueden pujar"},
+                new object[] {nombrePaco, "¡Error!, los Pacos y los Pepes no pueden pujar"}
             };
 
             return allTests;
