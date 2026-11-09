@@ -90,25 +90,32 @@ public class CreateResena_test : AppForSEII4SqliteUT
     {
         //Saco las resenas que deberian de dar error
         var resenaNoItem = new ResenaForCreateDTO(
-        new List<ResenaItemDTO>(),"Peter", "Jackson", "peter@uclm.es", "611223344", "Titolo");
+        new List<ResenaItemDTO>(),"Peter", "Jackson", "peter@uclm.es", "611223344", "Reseña: Titolo");
 
         var resenaNoUser = new ResenaForCreateDTO(
             new List<ResenaItemDTO>() { 
                 new ResenaItemDTO(1, "Dune", "Tapa Blanda", "Edición Nova", 5, "Buen libro", 20.0m) 
             }, 
-            "Peter", "Jackson", null, "611223344", "Titulo"
+            "Peter", "Jackson", null, "611223344", "Reseña: Titulo"
         );
 
         var resenaUserNoRegistrado = new ResenaForCreateDTO(
             new List<ResenaItemDTO>() { 
                 new ResenaItemDTO(1, "Dune", "Tapa Blanda", "Edición Nova", 5, "Buen libro", 20.0m) 
             }, 
-            "Miguel", "Fernandez", "miguel@uclm.es", "611223344", "Titulo"
+            "Miguel", "Fernandez", "miguel@uclm.es", "611223344", "Reseña: Titulo"
         );
 
         var resenaLibroNoEncontrado = new ResenaForCreateDTO(
             new List<ResenaItemDTO>(){
                 new ResenaItemDTO(99,"Libro mal introducido", "Digital", "Ninguna", 5, "Buen libro", 10.0m)         
+            },
+        "Peter", "Jackson", "peter@uclm.es", "611223344", "Reseña: Titolo"
+        );
+
+         var resenaMalTitulo = new ResenaForCreateDTO(
+            new List<ResenaItemDTO>(){
+                new ResenaItemDTO(1, "Dune", "Tapa Blanda", "Edición Nova", 5, "Buen libro", 20.0m)          
             },
         "Peter", "Jackson", "peter@uclm.es", "611223344", "Titolo"
         );
@@ -119,7 +126,8 @@ public class CreateResena_test : AppForSEII4SqliteUT
             new object[]{resenaNoItem, "Error! debes incluir al menos un libro para reseñar"},
             new object[]{resenaNoUser, "Error! No se encuentra la dirección en la base de datos"},
             new object[]{resenaUserNoRegistrado, "Error! No se encuentra la dirección en la base de datos"},
-            new object[]{resenaLibroNoEncontrado, "Error! Id del libro '99' no es válido..."},    
+            new object[]{resenaLibroNoEncontrado, "Error! Id del libro '99' no es válido..."},  
+            new object[]{resenaMalTitulo, "¡Error! El título de la reseña debe empezar por Reseña:"}  
         };
 
         return allTests;
@@ -165,7 +173,7 @@ public class CreateResena_test : AppForSEII4SqliteUT
 
         //Reseña que voy ha hacer (todos los atributos que le tengo que pasar al Post)
         var resenaDTO = new ResenaForCreateDTO( new List<ResenaItemDTO>(), "Peter",
-            "Jackson", "peter@uclm.es", "611223344", "Obra maestra"
+            "Jackson", "peter@uclm.es", "611223344", "Reseña: Obra maestra"
         );
 
         //Reseña esperada que deberia de salir
@@ -175,7 +183,7 @@ public class CreateResena_test : AppForSEII4SqliteUT
             "Jackson",
             "peter@uclm.es",
             "611223344",
-            "Obra maestra",
+            "Reseña: Obra maestra",
             2,                       //pongo id = 2 ya que tengo en el constructor tengo ya una resena con id 1 asi qque al crear la resena la pondra con id 2
             new DateTime(2026,2,2)
         );

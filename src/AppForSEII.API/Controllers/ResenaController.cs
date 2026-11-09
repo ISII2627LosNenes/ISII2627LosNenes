@@ -58,6 +58,11 @@ namespace AppForSEII.API.Controllers
             {
               // 1. Validaciones del uso 
               
+              if (!resenaForCreate.Titulo.StartsWith("Reseña:"))
+              {
+                 ModelState.AddModelError("ResenaItems", "¡Error! El título de la reseña debe empezar por Reseña:");
+              }
+
               // No tengo libros en el DTO de entrada (no se ha seleccionado nada en la API o en la WEB)
               if(resenaForCreate.ResenaItems.Count == 0)
               {
