@@ -83,6 +83,12 @@ namespace AppForSEII.API.Controllers
         [ProducesResponseType(typeof(string), (int)HttpStatusCode.Conflict)]  
         public async Task<ActionResult> CreateCompra(CompraForCreateDTO compraForCreate)
         {
+
+            if (!compraForCreate.Direccion.Contains("Calle"))
+            {
+                ModelState.AddModelError("Dirección", "¡Error! La dirección de envío debe contener la palabra Calle.");
+            }
+
             //1. Flujo alternativo 2: Validar que el carrito no esté vacío
             if (compraForCreate.LibrosComprados == null || compraForCreate.LibrosComprados.Count == 0)
             {
