@@ -1,0 +1,172 @@
+@page "/subastas/seleccionar-libros"
+@using AppForSEII.Web.API
+
+@inject ILogger<ListLibrosParaSubastar> logger
+@inject IAppForSEIIAPIClient apiservice
+@inject SubastaStateContainer stateContainer
+@inject NavigationManager navigation
+
+<h3>Seleccionar Libros Para Subastar</h3>
+<div class="container-fluid">
+
+    @* Cabecera y botón de Continuar Subasta *@
+    <div class="row mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <div><b>Libros Seleccionados:</b> @subasta.SubastaItems.Count</div>
+            <div>
+                <button class="btn btn-outline-primary" id="showSubastaCart" @onclick="@ToggleSubastaCart">
+                    Carrito de Subasta: @stateContainer.TotalPrice €
+                </button>
+            </div> 
+            <button class="btn btn-primary" id="ContinuarSubasta" @onclick="@ContinuarSubasta" disabled="@continuarButtonDisabled">
+                Continuar Subasta
+            </button>
+        </div>
+    </div>
+
+    @* Filtros de Búsqueda *@
+    <div class="row mb-4">
+        <h5>Filtrar Libros</h5>
+        <div class="input-group">
+            <div class="input-group-prepend">
+                <span class="input-group-text">Título</span>
+            </div>
+            <input type="text" class="form-control" @bind="filtroTitulo" id="filtroTitulo">
+            
+            @* Se asume que tu API podría recibir editorial, aunque ahora pasemos null en la búsqueda *@
+            <div class="input-group-prepend">
+                <span class="input-group-text">Editorial</span>
+            </div>
+            <input type="text" class="form-control" @bind="filtroEditorial" id="filtroEditorial">
+            
+            <div class="input-group-append">
+                <button class="btn btn-outline-primary" id="searchLibros" @onclick="@SearchLibros">
+                    Buscar libros disponibles
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @* Tabla de Resultados y Carrito Desplegable *@
+    <div class="d-flex justify-content-between">
+        <div class="container-fluid">
+            @if (libros == null || libros.Count == 0)
+            {
+                <p><em>No hay libros disponibles para subastar</em></p>
+            }
+            else
+            {
+                <div class="mh-100 table-responsive">
+                    <table class="table table-condensed table-hover" id="TableOfLibros">
+                        <thead>
+                            <tr>
+                                <th>Título</th>
+                                <th>Autor</th>
+                                <th>Editorial</th>
+                                <th>Añadir</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var libro in libros)
+                            {
+                                <tr id="LibroData_@libro.Titulo">
+                                    <td>@libro.Titulo</td>
+                                    <td>@libro.Autor</td>
+                                    <td>@libro.Editorial</td>
+                                    <td>
+                                        <button class="btn btn-outline-secondary" id="libroToAdd_@libro.Titulo" @onclick="@(()=>AddLibro(libro))">Añadir</button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        @* Carrito Condicional *@
+        @if(showSubastaCart)
+        {
+            <div class="col-md-3">
+                <div class="d-grid gap-2">
+                    <h4>Carrito de Subasta</h4>    
+                    @foreach (SubastaItemDTO item in subasta.SubastaItems)
+                    {
+                        <button type="button" class="btn btn-outline-danger" id="LibroSelected_@item.LibroTitulo" @onclick="@(() => RemoveSubastaItem(item))">
+                            @item.LibroTitulo (@item.PrecioPuja €) - Quitar
+                        </button>           
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+</div>
+
+
+@code {
+
+    // Lista de libros que se muestra en la tabla
+    private ICollection<LibroParaSubastarDTO>? libros { get; set; } = new List<LibroParaSubastarDTO>();
+    
+    // Filtros del usuario
+    private string? filtroTitulo;
+    private string? filtroEditorial;
+
+    // Acceso rápido a la subasta guardada en el StateContainer
+    private SubastaForCreateDTO subasta => stateContainer.Subasta;
+
+    // Estado del botón "Continuar Subasta"
+    private bool continuarButtonDisabled { get { return subasta.SubastaItems.Count == 0; } }
+    
+    // Visibilidad del carrito lateral
+    private bool showSubastaCart = false;
+    private void ToggleSubastaCart()
+    {
+        showSubastaCart = !showSubastaCart;
+    }
+
+    // Funciones del carrito
+    private void AddLibro(LibroParaSubastarDTO libro)
+    {
+        // Se asume 10.0m como precio fijo de ejemplo al añadir a la subasta.
+        // Se pasa la descripción que espera el método AddLibroASubasta.
+        stateContainer.AddLibroASubasta(libro, 10.0m, "Puja Inicial");
+    }
+
+    private void RemoveSubastaItem(SubastaItemDTO item)
+    {
+        stateContainer.RemoveLibroDeSubasta(item);
+    }
+
+    // Carga inicial
+    protected override void OnInitialized()
+    {
+        SearchLibros();
+    }
+
+    // Búsqueda a la API (reaccionando al botón Buscar)
+    protected async void SearchLibros()
+    {
+        try
+        {
+            // Ajusta los nombres de parámetros según cómo esté definido GetLibrosParaSubastarAsync en AppForSEIIAPIClient.cs
+            libros = await apiservice.GetLibrosParaSubastarAsync(filtroTitulo, filtroEditorial);
+        }
+        catch (Exception ex)
+        {
+            libros = new List<LibroParaSubastarDTO>();
+            logger.LogError("Error! There was an error while connecting to the GetLibrosParaSubastarAsync service");
+        }
+
+        // Refresca la vista tras la llamada a la API
+        StateHasChanged();
+    }
+
+    // Navegación final
+    private void ContinuarSubasta()
+    {
+        // Ruta de ejemplo. Tendrás que crear CreateSubasta.razor en tu siguiente tarea.
+        navigation.NavigateTo("/subastas/createsubasta");
+    }
+}
