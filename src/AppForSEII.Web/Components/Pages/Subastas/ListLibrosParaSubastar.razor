@@ -1,172 +1,156 @@
 @page "/subastas/seleccionar-libros"
-@using AppForSEII.Web.API
 
+@using Microsoft.AspNetCore.Authorization
+@using AppForSEII.Web.API
+@inject AppForSEIIAPIClient apiclient
 @inject ILogger<ListLibrosParaSubastar> logger
-@inject IAppForSEIIAPIClient apiservice
-@inject SubastaStateContainer stateContainer
+@inject SubastaStateContainer subastaState
 @inject NavigationManager navigation
 
-<h3>Seleccionar Libros Para Subastar</h3>
+@attribute [Authorize]
+
+<h3>Seleccionar Libros para Subastar</h3>
 <div class="container-fluid">
 
-    @* Cabecera y botón de Continuar Subasta *@
-    <div class="row mb-3">
-        <div class="d-flex justify-content-between align-items-center">
-            <div><b>Libros Seleccionados:</b> @subasta.SubastaItems.Count</div>
-            <div>
-                <button class="btn btn-outline-primary" id="showSubastaCart" @onclick="@ToggleSubastaCart">
-                    Carrito de Subasta: @stateContainer.TotalPrice €
-                </button>
-            </div> 
-            <button class="btn btn-primary" id="ContinuarSubasta" @onclick="@ContinuarSubasta" disabled="@continuarButtonDisabled">
-                Continuar Subasta
-            </button>
-        </div>
+    <div class="row alert alert-danger" role="alert" hidden="@ocultarErrores">
+        <p id="erroresMostrados">Errores: @errores</p>
     </div>
 
-    @* Filtros de Búsqueda *@
-    <div class="row mb-4">
-        <h5>Filtrar Libros</h5>
-        <div class="input-group">
-            <div class="input-group-prepend">
-                <span class="input-group-text">Título</span>
-            </div>
-            <input type="text" class="form-control" @bind="filtroTitulo" id="filtroTitulo">
-            
-            @* Se asume que tu API podría recibir editorial, aunque ahora pasemos null en la búsqueda *@
-            <div class="input-group-prepend">
-                <span class="input-group-text">Editorial</span>
-            </div>
-            <input type="text" class="form-control" @bind="filtroEditorial" id="filtroEditorial">
-            
-            <div class="input-group-append">
-                <button class="btn btn-outline-primary" id="searchLibros" @onclick="@SearchLibros">
-                    Buscar libros disponibles
-                </button>
-            </div>
-        </div>
-    </div>
+    <div class="row">
+        <div class="col-8">
 
-    @* Tabla de Resultados y Carrito Desplegable *@
-    <div class="d-flex justify-content-between">
-        <div class="container-fluid">
-            @if (libros == null || libros.Count == 0)
-            {
-                <p><em>No hay libros disponibles para subastar</em></p>
-            }
-            else
-            {
-                <div class="mh-100 table-responsive">
-                    <table class="table table-condensed table-hover" id="TableOfLibros">
-                        <thead>
-                            <tr>
-                                <th>Título</th>
-                                <th>Autor</th>
-                                <th>Editorial</th>
-                                <th>Añadir</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var libro in libros)
-                            {
-                                <tr id="LibroData_@libro.Titulo">
-                                    <td>@libro.Titulo</td>
-                                    <td>@libro.Autor</td>
-                                    <td>@libro.Editorial</td>
-                                    <td>
-                                        <button class="btn btn-outline-secondary" id="libroToAdd_@libro.Titulo" @onclick="@(()=>AddLibro(libro))">Añadir</button>
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
+            <div class="row">
+                <div class="col">
+                    <div class="input-group mb-3">
+                        <span class="input-group-text" id="etiquetaTitulo">Título</span>
+                        <input type="text" id="inputTitulo" @bind="libroTitulo" class="form-control"
+                               placeholder="Ej. Dune" aria-label="Título" aria-describedby="etiquetaTitulo">
+                    </div>
                 </div>
-            }
-        </div>
+                <div class="col">
+                    <div class="input-group mb-3">
+                        <span class="input-group-text" id="etiquetaEditorial">Editorial</span>
+                        <input type="text" id="inputEditorial" @bind="libroEditorial" class="form-control"
+                               placeholder="Ej. Minotauro" aria-label="Editorial" aria-describedby="etiquetaEditorial">
+                    </div>
+                </div>
+                <div class="col">
+                    <button type="button" class="btn btn-primary" @onclick=@BuscarLibros id="botonBuscarLibros">Buscar
+                        libros</button>
+                    </div>
+                </div>
 
-        @* Carrito Condicional *@
-        @if(showSubastaCart)
-        {
-            <div class="col-md-3">
-                <div class="d-grid gap-2">
-                    <h4>Carrito de Subasta</h4>    
-                    @foreach (SubastaItemDTO item in subasta.SubastaItems)
+                <div class="row">
+                    @if (libros == null)
                     {
-                        <button type="button" class="btn btn-outline-danger" id="LibroSelected_@item.LibroTitulo" @onclick="@(() => RemoveSubastaItem(item))">
-                            @item.LibroTitulo (@item.PrecioPuja €) - Quitar
-                        </button>           
+                        <p>Cargando libros....</p>
+                    }
+                    else
+                    {
+                        <div class="mh-100 table-responsive">
+                            <table class="table table-condensed table-hover" id="tablaLibros">
+                                <thead>
+                                    <tr>
+                                        <th>Título</th>
+                                        <th>Autor</th>
+                                        <th>Editorial</th>
+                                        <th>Subastar</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var libro in libros)
+                                    {
+                                        <tr id="datosLibro_@libro.Titulo">
+                                            <td>@libro.Titulo</td>
+                                            <td>@libro.Autor</td>
+                                            <td>@libro.Editorial</td>
+                                            <td>
+                                                <button class="btn btn-outline-secondary" id="botonAnadir_@libro.Titulo"
+                                                        @onclick="@(() => AñadirLibro(libro))">Añadir</button>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
                     }
                 </div>
             </div>
-        }
-    </div>
 
-</div>
+            <div class="col-4" hidden="@ocultarCarrito">
+                <div class="row">
+                    <h3>Carrito de Subasta</h3>
+                </div>
+
+                @foreach (SubastaItemDTO item in subasta.SubastaItems)
+                {
+                    <div class="row mb-1">
+                        <button type="button" class="btn btn-light" id="botonQuitar_@item.LibroTitulo"
+                                @onclick="@(() => QuitarLibro(item))">
+                            x @item.LibroTitulo - @item.PrecioPuja €
+                        </button>
+                    </div>
+                }
+
+                <div class="row mt-3">
+                    <h5>Total: @subastaState.TotalPrice €</h5>
+                </div>
+
+                <div class="row mt-2">
+                    <button type="button" class="btn btn-primary" id="botonFinalizarSubasta"
+                            @onclick=@FinalizarSubasta>Finalizar Subasta</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
 
 
 @code {
+    private ICollection<LibroParaSubastarDTO> libros;
 
-    // Lista de libros que se muestra en la tabla
-    private ICollection<LibroParaSubastarDTO>? libros { get; set; } = new List<LibroParaSubastarDTO>();
-    
-    // Filtros del usuario
-    private string? filtroTitulo;
-    private string? filtroEditorial;
+    private string errores = "";
+    private bool ocultarErrores { get { return errores.Length == 0; } }
+    private bool ocultarCarrito { get { return subasta.SubastaItems.Count == 0; } }
 
-    // Acceso rápido a la subasta guardada en el StateContainer
-    private SubastaForCreateDTO subasta => stateContainer.Subasta;
+    private string libroTitulo { get; set; }
+    private string libroEditorial { get; set; }
 
-    // Estado del botón "Continuar Subasta"
-    private bool continuarButtonDisabled { get { return subasta.SubastaItems.Count == 0; } }
-    
-    // Visibilidad del carrito lateral
-    private bool showSubastaCart = false;
-    private void ToggleSubastaCart()
-    {
-        showSubastaCart = !showSubastaCart;
-    }
+    private SubastaForCreateDTO subasta => subastaState.Subasta;
 
-    // Funciones del carrito
-    private void AddLibro(LibroParaSubastarDTO libro)
-    {
-        // Se asume 10.0m como precio fijo de ejemplo al añadir a la subasta.
-        // Se pasa la descripción que espera el método AddLibroASubasta.
-        stateContainer.AddLibroASubasta(libro, 10.0m, "Puja Inicial");
-    }
-
-    private void RemoveSubastaItem(SubastaItemDTO item)
-    {
-        stateContainer.RemoveLibroDeSubasta(item);
-    }
-
-    // Carga inicial
     protected override void OnInitialized()
     {
-        SearchLibros();
+        BuscarLibros();
     }
 
-    // Búsqueda a la API (reaccionando al botón Buscar)
-    protected async void SearchLibros()
+    public async void BuscarLibros()
     {
         try
         {
-            // Ajusta los nombres de parámetros según cómo esté definido GetLibrosParaSubastarAsync en AppForSEIIAPIClient.cs
-            libros = await apiservice.GetLibrosParaSubastarAsync(filtroTitulo, filtroEditorial);
+            libros = await apiclient.GetLibrosParaSubastarAsync(libroTitulo, libroEditorial);
+            errores = "";
         }
-        catch (Exception ex)
+        catch (ApiException ex)
         {
-            libros = new List<LibroParaSubastarDTO>();
-            logger.LogError("Error! There was an error while connecting to the GetLibrosParaSubastarAsync service");
+            logger.LogError($"{DateTime.Now} Error: {ex}");
+            errores = "Error de conexión con el servidor";
         }
-
-        // Refresca la vista tras la llamada a la API
         StateHasChanged();
     }
 
-    // Navegación final
-    private void ContinuarSubasta()
+    private void AñadirLibro(LibroParaSubastarDTO libro)
     {
-        // Ruta de ejemplo. Tendrás que crear CreateSubasta.razor en tu siguiente tarea.
+        subastaState.AddLibroASubasta(libro, 10.0m, "Puja inicial");
+    }
+
+    private void QuitarLibro(SubastaItemDTO item)
+    {
+        subastaState.RemoveLibroDeSubasta(item);
+        StateHasChanged();
+    }
+
+    private void FinalizarSubasta()
+    {
         navigation.NavigateTo("/subastas/createsubasta");
     }
 }
