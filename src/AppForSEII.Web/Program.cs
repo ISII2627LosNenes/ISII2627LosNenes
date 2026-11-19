@@ -82,6 +82,9 @@ builder.Services.AddScoped<AppForSEIIAPIClient>(sp =>new AppForSEIIAPIClient(URI
 // le dice al blazor que mantenga vivo el carrito de la compra de subasta mientras el usuario navega por la aplicación, y que se reinicie cuando se complete la subasta
 builder.Services.AddScoped<SubastaStateContainer>();
 
+//Añado carrito de compra
+builder.Services.AddScoped<CompraStateContainer>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
