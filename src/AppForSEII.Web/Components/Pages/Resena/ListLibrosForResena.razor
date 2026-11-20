@@ -1,0 +1,209 @@
+@page "/resena/listlibrosforresena"
+@using AppForSEII.Web.API
+@using AppForSEII.Web.Components 
+@using Microsoft.AspNetCore.Authorization
+
+@inject ILogger<ListLibrosForResena> logger
+@inject AppForSEIIAPIClient apiservice
+@inject ResenaStateContainer resenaState
+@inject NavigationManager navigation
+
+@attribute [Authorize]
+
+<h3>Selecciona los libros para reseñar</h3>
+<div class="container-fluid">
+    <div class="row">
+       @if (!string.IsNullOrEmpty(messageError))
+        {
+            <div class="row alert alert-danger" role="alert" id="MessageError">
+                @messageError
+            </div>
+        }
+        <div class="d-flex justify-content-between">
+            <div><b>Libros seleccionados:</b> @(resena.ResenaItems.Count)</div>
+             <button class="btn btn-outline-primary" id="showRentingCart" @onclick="@ToggleResenaCart">Renting Cart: @resena.ResenaItems.Count</button>
+            <button class="btn btn-primary" id="Resenar" @onclick="@ResenaLibros" disabled="@resenaButtonDisabled">Reseñar libros</button>
+        </div>
+    </div>
+</div>
+
+<div class"row">
+    <p></p>
+     <h5>Filtrar Libros</h5>
+     <div class="input-group">
+             <div class="input-group-prepend">
+                 <span class="input-group-text">Title</span>
+             </div>
+             <input type="text" class="form-control" @bind="libroTipoLibro" id="libroGenero">
+             <div class="input-group-prepend">
+                <span class="input-group-text">Género</span>
+            </div>
+            <select class="form-select" aria-label="Default select" @bind="libroGenerosSeleccionado" id="seleccionarGenero">
+                <option value="All" selected>All</option>
+                @foreach (string nombreGenero in nombresGeneros)
+                {
+                    <option value="@nombreGenero" id="genreNameSelected_@nombreGenero">@nombreGenero</option>
+                }
+            </select>
+            <div class="input-group-prepend">
+                    <span class="input-group-text">From</span>
+            </div>
+     </div>
+</div>
+
+ <div class="d-flex justify-content-between">
+        <div class="container-fluid ">
+            @if (libros.Count() == 0)
+            {
+                <p><em>No has seleccionado libros para reseñar</em></p>
+            }
+            else
+            {
+                <div class="mh-100 table-responsive">
+                    <table class="table table-condensed table-hover" id="TableOfMovies">
+                        <thead>
+                            <tr>
+                                <th>Titulo</th>
+                                <th>Genero</th>
+                                <th>Editorial</th>
+                                <th>TipoLibro</th>
+                                <th>Autor</th>
+                                <th>CalificacionMedia</th>
+                                <th>FechaLanzamiento</th>
+                                <th>PrecioCompra</th>                            
+                                
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var libro in libros)
+                            {
+                                <tr id="MovieData_@libro.Titulo">
+                                    <td>@libro.Titulo</td>
+                                    <td>@libro.Genero</td>
+                                    <td>@libro.Editorial</td>
+                                    <td>@libro.TipoLibro</td>
+                                    <td>@libro.Autor</td>
+                                    <td>@libro.CalificacionMedia</td>
+                                    <td>@libro.FechaLanzamiento</td>
+                                    <td>@libro.PrecioCompra</td>
+                                    <td>
+                                        <button class="btn btn-outline-secondary" id="libroParaResenar_@libro.Titulo" @onclick="@(()=>AddLibro(libro))">Add</button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+        @if(showResenaCart){
+            <div class="col-md-3">
+                <div class="d-grid gap-2">
+                <h4>Renting Cart</h4>    
+                @foreach (ResenaItemDTO item in resena.ResenaItems)
+                {
+                    <button type="button" class="btn btn-outline-secondary" id="MovieSelected_@item.Titulo" @onclick="@(() => RemoveLibroItem(item))">@item.Titulo</button>           
+                }
+                </div>
+            </div>
+        }
+    </div>
+
+
+
+
+
+
+
+@code{
+
+    private ICollection<LibroParaResenarDTO> ? libros {get;set;} = new List<LibroParaResenarDTO>();
+    private string ? libroTipoLibro;
+    private string ? libroGenero;
+    private string ? messageError;
+
+    // Atajo de solo lectura (propiedad calculada) que apunta directamente al objeto 'Resena' guardado en nuestro servicio en memoria (ResenaStateContainer).
+    // Así, cualquier libro que añadamos o quitemos en esta pantalla se conserva cuando naveguemos a la pantalla Create.
+    private ResenaForCreateDTO resena => resenaState.Resena;
+
+    // Lista de textos que rellenará las opciones (<option>) del desplegable HTML (<select>) de Géneros al cargar la página en OnInitializedAsync.
+    private ICollection<string>? nombresGeneros = new List<string>();
+
+    // Lista de textos que rellenará las opciones (<option>) del desplegable HTML (<select>) de Tipos de Libro al cargar la página en OnInitializedAsync.
+    private ICollection<string>? nombresTipoLibro = new List<string>();
+
+    // Variable enlazada mediante @bind al desplegable de Géneros; guarda la opción exacta que el usuario ha elegido en pantalla (por ejemplo "Fantasía" o "All").
+    private string? libroGenerosSeleccionado;
+
+    // Variable enlazada mediante @bind al desplegable de Tipos de Libro; guarda la opción exacta elegida por el usuario (por ejemplo "Tapa dura" o "All").
+    private string? librosTipoLibroSeleccionados;
+
+    private bool resenaButtonDisabled { get { return resena.ResenaItems.Count == 0; } }
+    private bool showResenaCart = false;
+
+    private void ToggleResenaCart()
+    {
+        showResenaCart = !showResenaCart;
+    }
+
+    private void AddLibro(LibroParaResenarDTO libro)
+    {
+        resenaState.AddLibroToResena(libro);
+    }
+
+    private void RemoveLibroItem(ResenaItemDTO item)
+    {
+        resenaState.RemoveLibrosItemToResena(item);
+        if (resena.ResenaItems.Count == 0) showResenaCart  = true;
+    }
+
+protected override async Task OnInitializedAsync()
+{
+    // 1. Cargamos todos los libros sin filtros (null, null)
+    await SearchLibros();
+
+    // 2. Sacamos los géneros y tipos de libro únicos de los libros devueltos para rellenar los <select>
+    if (libros != null)
+    {
+        nombresGeneros = libros
+            .Select(l => l.Genero)
+            .Where(g => !string.IsNullOrEmpty(g))
+            .Distinct()
+            .ToList();
+
+        nombresTipoLibro = libros
+            .Select(l => l.TipoLibro)
+            .Where(t => !string.IsNullOrEmpty(t))
+            .Distinct()
+            .ToList();
+    }
+}
+
+protected async Task SearchLibros()
+{
+    libroGenero = libroGenerosSeleccionado == "All" ? null : libroGenerosSeleccionado;
+    libroTipoLibro = librosTipoLibroSeleccionados == "All" ? null : librosTipoLibroSeleccionados;
+
+    messageError = "";
+    try
+    {
+        
+        libros = await apiservice.GetLibrosParaResenarAsync(libroTipoLibro, libroGenero);
+    }
+    catch (ApiException ex)
+    {
+        libros = new List<LibroParaResenarDTO>();
+        logger.LogError("Error! There was an error while connecting to the GetLibrosParaResenarAsync service");
+    }
+
+    StateHasChanged();
+}
+
+        private void ResenaLibros()
+        {
+            navigation.NavigateTo("/resena/createresena");
+        }
+
+
+
+}
