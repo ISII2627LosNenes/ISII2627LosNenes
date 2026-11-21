@@ -44,8 +44,25 @@
 
    
 
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="/compra/selectlibrosforcompra" id="CreateCompra">
+                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Comprar Libros
+            </NavLink>
+        </div>
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="/reposicion/selectlibrosforreposicion" id="CreateReposicion">
+                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Reponer Libros
+            </NavLink>
+        </div>
         <AuthorizeView>
             <Authorized>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/subastas/seleccionar-libros" id="CreateSubasta">
+                        <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Subastar Libros
+                    </NavLink>
+                </div>
+
                 <div class="nav-item px-3">
                     <NavLink class="nav-link" href="Account/Manage">
                         <span class="bi bi-person-fill-nav-menu" aria-hidden="true"></span> @context.User.Identity?.Name
@@ -60,6 +77,8 @@
                         </button>
                     </form>
                 </div>
+
+                
             </Authorized>
             <NotAuthorized>
                 <div class="nav-item px-3">
