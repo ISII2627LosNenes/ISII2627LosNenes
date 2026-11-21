@@ -85,6 +85,9 @@ builder.Services.AddScoped<SubastaStateContainer>();
 //Añado carrito de compra
 builder.Services.AddScoped<CompraStateContainer>();
 
+//Añado carrito de reposicion
+builder.Services.AddScoped<ReposicionStateContainer>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
