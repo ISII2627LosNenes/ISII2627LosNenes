@@ -6,6 +6,7 @@ using AppForSEII.Web.Components;
 using AppForSEII.Web.Components.Account;
 using AppForSEII.Web.Data;
 using AppForSEII.Web.API;
+using AppForSEII;
 using AppForSEII.Web;
 
 
@@ -79,6 +80,7 @@ string? URI2API = builder.Configuration.GetValue(typeof(string), "AppForSEIIAPIC
 //the environment variable URI2API is defined in appsettings.json
 builder.Services.AddScoped<AppForSEIIAPIClient>(sp =>new AppForSEIIAPIClient(URI2API, new HttpClient()));
 
+builder.Services.AddScoped<ResenaStateContainer>();
 // le dice al blazor que mantenga vivo el carrito de la compra de subasta mientras el usuario navega por la aplicación, y que se reinicie cuando se complete la subasta
 builder.Services.AddScoped<SubastaStateContainer>();
 
