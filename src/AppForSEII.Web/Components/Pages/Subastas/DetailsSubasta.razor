@@ -1,0 +1,86 @@
+@page "/subastas/detailsubasta"
+@using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
+@inject AppForSEIIAPIClient apiservice
+
+@attribute [Authorize]
+
+<h3>Resumen de la Subasta</h3>
+
+@if (subasta == null)
+{
+    <p id="ErrorMessage">@error</p>
+}
+else
+{
+    <table class="table table-borderless table-sm">
+        <tr>
+            <th>Nombre y Apellidos</th>
+            <td id="NameSurname">@subasta.NombreCliente @subasta.ApellidosCliente</td>
+        </tr>
+        <tr>
+            <th>Teléfono</th>
+            <td id="Telefono">@subasta.Telefono</td>
+        </tr>
+        <tr>
+            <th>Fecha de la Subasta</th>
+            <td id="FechaSubasta">@subasta.FechaSubasta.ToString("dd/MM/yyyy HH:mm:ss")</td>
+        </tr>
+        <tr>
+            <th>Descripción</th>
+            <td id="Descripcion">@subasta.Descripcion</td>
+        </tr>
+    </table>
+
+    <h4>Libros Subastados</h4>
+
+    <table class="table" id="LibrosSubastados">
+        <thead>
+            <tr>
+                <th scope="col">Título</th>
+                <th scope="col">Autor</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (SubastaItemDTO item in subasta.SubastaItems)
+            {
+                <tr id="SubastaItem_@item.LibroTitulo">
+                    <td>@item.LibroTitulo</td>
+                    <td>@item.Autor</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <th scope="row" class="text-end">Precio Total</th>
+                <td id="TotalPrice">@subasta.PrecioTotal €</td>
+            </tr>
+        </tfoot>
+    </table>
+}
+
+@code {
+    [Parameter]
+    [SupplyParameterFromQuery]
+    public int SubastaID { get; set; }
+
+    private SubastaDetailDTO? subasta;
+    private string error = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            subasta = await apiservice.GetSubastasAsync(SubastaID);
+        }
+        catch (ApiException)
+        {
+            subasta = null;
+        }
+
+        if (subasta == null)
+        {
+            error = $"¡Error! No existe ninguna subasta con id={SubastaID}.";
+        }
+    }
+}
