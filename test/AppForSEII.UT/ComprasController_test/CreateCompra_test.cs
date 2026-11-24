@@ -126,10 +126,24 @@ namespace AppForSEII.UT.ComprasController_test
             var createdResult = Assert.IsType<CreatedAtActionResult>(result);
             var compraGuardada = Assert.IsType<ComprasDetailDTO>(createdResult.Value);
 
-            // 2. Verifico que las matemáticas del controlador funcionan correctamente
-            Assert.Equal(39.98m, compraGuardada.PrecioTotal);
+            // 2. Construyo el DTO completo que espero recibir
+            var itemEsperado = new CompraItemDTO(1, "Dune", "Ciencia Ficción", "Ediciones Nova", 2, 19.99m);
+            var expectedDTO = new ComprasDetailDTO(
+                compraGuardada.Id,
+                compraGuardada.FechaCompra,
+                _nombre,
+                _apellidos,
+                "Calle Mayor 10",
+                "600111222",
+                _metodoPago,
+                "DESC10",
+                new List<CompraItemDTO> { itemEsperado }
+            );
 
-            // 3. Verifico la base de datos para confirmar que se restó el stock correctamente (50 - 2 = 48)
+            // 3. Comprueblo el objeto entero
+            Assert.Equal(expectedDTO, compraGuardada);
+
+            // 4. Verifico la base de datos para confirmar que se restó el stock correctamente (50 - 2 = 48)
             var libroEnBd = _context.Libro.First(l => l.Id == 1);
             Assert.Equal(48, libroEnBd.Stock);
 

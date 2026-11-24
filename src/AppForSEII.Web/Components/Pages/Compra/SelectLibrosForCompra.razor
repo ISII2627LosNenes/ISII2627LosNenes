@@ -1,0 +1,143 @@
+@page "/compra/selectlibrosforcompra"
+
+@using Microsoft.AspNetCore.Authorization
+@using AppForSEII.Web.API
+@inject AppForSEIIAPIClient apiclient
+@inject ILogger<SelectLibrosForCompra> logger
+@inject CompraStateContainer compraState
+@inject NavigationManager navigation
+
+@attribute [Authorize]
+
+<h3>Seleccionar Libros para Comprar</h3>
+<div class="container-fluid">
+    
+    <div class="row alert alert-danger" role="alert" hidden="@ocultarErrores">
+        <p id="erroresMostrados">Errores: @errores</p>
+    </div>
+    
+    <div class="row">
+        <div class="col-8">
+            
+            <div class="row">
+                <div class="col">
+                    <div class="input-group mb-3">
+                        <span class="input-group-text" id="etiquetaGenero">Género</span>
+                        <input type="text" id="inputGenero" @bind="libroGenero" class="form-control" placeholder="Ej. Fantasía" aria-label="Género" aria-describedby="etiquetaGenero">
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="input-group mb-3">
+                        <span class="input-group-text" id="etiquetaPrecio">Precio Max</span>
+                        <input type="number" step="0.01" id="inputPrecioMax" @bind="libroPrecioMax" class="form-control" placeholder="Ej. 20.50" aria-label="Precio" aria-describedby="etiquetaPrecio">
+                    </div>
+                </div>
+                <div class="col">
+                    <button type="button" class="btn btn-primary" @onclick=@BuscarLibros id="botonBuscarLibros">Buscar libros</button>
+                </div>
+            </div>
+
+            <div class="row">
+                @if (libros == null) {
+                    <p>Cargando libros....</p>
+                }
+                else
+                {
+                    <div class="mh-100 table-responsive">
+                        <table class="table table-condensed table-hover" id="tablaLibros">
+                            <thead>
+                                <tr>
+                                    <th>Título</th>
+                                    <th>Género</th>
+                                    <th>Editorial</th>
+                                    <th>Precio</th>
+                                    <th>Comprar</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var libro in libros) {
+                                    <tr id="datosLibro_@libro.Titulo">
+                                        <td>@libro.Titulo</td>
+                                        <td>@libro.Genero</td>
+                                        <td>@libro.Editorial</td>
+                                        <td>@libro.PrecioCompra €</td>
+                                        <td>
+                                            <button class="btn btn-outline-secondary" id="botonAnadir_@libro.Titulo" @onclick="@(() => AñadirLibro(libro))">Añadir</button>
+                                        </td>
+                                    </tr>
+                                }
+                        </tbody>
+                    </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="col-4" hidden="@ocultarCarrito">
+            <div class="row">
+                <h3>Carrito de Compra</h3>
+            </div>
+            
+            @foreach (CompraItemDTO item in compra.LibrosComprados) {
+                <div class="row mb-1">
+                    <button type="button" class="btn btn-light" id="botonQuitar_@item.Titulo" @onclick="@(() => QuitarLibro(item))">
+                        x @item.Cantidad und. @item.Titulo - @item.PrecioCompra €
+                    </button>
+                </div>
+            }
+            
+            <div class="row mt-3">
+                <h5>Total: @compraState.PrecioTotal €</h5>
+            </div>
+            
+            <div class="row mt-2">
+                <button type="button" class="btn btn-primary" id="botonFinalizarCompra" @onclick=@FinalizarCompra>Finalizar Compra</button>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+
+@code {
+    private ICollection<LibroParaComprarDTO> libros; 
+    
+    private string errores = "";
+    private bool ocultarErrores { get { return errores.Length == 0; } }
+    private bool ocultarCarrito { get { return compra.LibrosComprados.Count == 0; } }
+    
+    private string libroGenero { get; set; }
+    private double? libroPrecioMax { get; set; }
+    
+    private CompraForCreateDTO compra => compraState.Compra;
+
+    protected override void OnInitialized() {
+        BuscarLibros();
+    }
+
+    public async void BuscarLibros() {
+        try {
+            libros = await apiclient.GetLibrosParaComprarAsync(libroGenero, libroPrecioMax); 
+            errores = "";
+        }
+        catch (ApiException ex) {
+            logger.LogError($"{DateTime.Now} Error: {ex}");
+            errores = "Error de conexión con el servidor";
+        }
+        StateHasChanged();
+    }
+
+    
+    private void AñadirLibro(LibroParaComprarDTO libro) {
+        compraState.AddLibroToCompra(libro);
+    }
+
+    private void QuitarLibro(CompraItemDTO item) {
+        compraState.RemoveLibroFromCompra(item);
+        StateHasChanged();
+    }
+
+    private void FinalizarCompra() {
+        navigation.NavigateTo("/compra/createcompra");
+    }
+}

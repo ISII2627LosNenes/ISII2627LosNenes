@@ -1,0 +1,148 @@
+@page "/reposicion/selectlibrosforreposicion"
+@using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
+
+@inject ILogger<SelectLibrosForReposicion> logger
+@inject AppForSEIIAPIClient apiclient
+@inject ReposicionStateContainer reposicionState
+@inject NavigationManager navigation
+@attribute [Authorize]
+
+<h3>Seleccionar Libros para Reponer</h3>
+<div class="container-fluid">
+
+    <div class="row alert alert-danger" role="alert" hidden="@ocultarErrores">
+        <p id="erroresMostrados">Errores: @errores</p>
+    </div>
+
+    <div class="row">
+        <div class="col-8">
+            <div class="row">
+                <div class="col">
+                    <div class="input-group mb-3">
+                        <span class="input-group-text" id="etiquetaGenero">Género</span>
+                        <input type="text" id="inputGenero" @bind="libroGenero" class="form-control" placeholder="Ej. Fantasía" aria-label="Género" aria-describedby="etiquetaGenero">
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="input-group mb-3">
+                        <span class="input-group-text" id="etiquetaAutor">Autor</span>
+                        <input type="text" id="inputAutor" @bind="libroAutor" class="form-control" placeholder="Ej. Frank Herbert" aria-label="Autor" aria-describedby="etiquetaAutor">
+                    </div>
+                </div>
+                <div class="col">
+                    <button type="button" class="btn btn-primary" @onclick="@BuscarLibros" id="botonBuscarLibros">Buscar libros</button>
+                </div>
+            </div>
+
+            <div class="row">
+                @if (libros == null)
+                {
+                    <p>Cargando libros....</p>
+                }
+                else
+                {
+                    <div class="mh-100 table-responsive">
+                        <table class="table table-condensed table-hover" id="tablaLibros">
+                            <thead>
+                                <tr>
+                                    <th>Título</th>
+                                    <th>Autor</th>
+                                    <th>Género</th>
+                                    <th>Precio Reposición</th>
+                                    <th>Reponer</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var libro in libros)
+                                {
+                                    <tr id="datosLibro_@libro.Titulo">
+                                        <td>@libro.Titulo</td>
+                                        <td>@libro.Autor</td>
+                                        <td>@libro.Genero</td>
+                                        <td>@libro.PrecioReposicion €</td>
+                                        <td>
+                                            <button class="btn btn-outline-secondary" id="botonAnadir_@libro.Titulo" @onclick="@(() => AñadirLibro(libro))">Añadir</button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="col-4" hidden="@ocultarCarrito">
+            <div class="row">
+                <h3>Carrito de Reposición</h3>
+            </div>
+
+            @foreach (ReposicionItemDTO item in reposicion.ReposicionItems)
+            {
+                <div class="row mb-1">
+                    <button type="button" class="btn btn-light" id="botonQuitar_@item.Titulo" @onclick="@(() => QuitarLibro(item))">
+                        x @item.CantidadReposicion und. @item.Titulo (@item.PrecioReposicion €)
+                    </button>
+                </div>
+            }
+
+            <div class="row mt-3">
+                <h5>Total: @reposicionState.PrecioTotal €</h5>
+            </div>
+
+            <div class="row mt-2">
+                <button type="button" class="btn btn-primary" id="botonFinalizarReposicion" @onclick="@FinalizarReposicion">Finalizar Reposición</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private ICollection<LibroParaReponerDTO> libros;
+
+    private string errores = "";
+    private bool ocultarErrores { get { return errores.Length == 0; } }
+    private bool ocultarCarrito { get { return reposicion.ReposicionItems.Count == 0; } }
+
+    private string? libroGenero { get; set; }
+    private string? libroAutor { get; set; }
+
+    private ReposicionForCreateDTO reposicion => reposicionState.Reposicion;
+
+    protected override void OnInitialized()
+    {
+        BuscarLibros();
+    }
+
+    public async void BuscarLibros()
+    {
+        try
+        {
+            libros = await apiclient.GetLibrosParaReponerAsync(libroGenero, libroAutor);
+            errores = "";
+        }
+        catch (ApiException ex)
+        {
+            logger.LogError($"{DateTime.Now} Error: {ex}");
+            errores = "Error de conexión con el servidor";
+        }
+        StateHasChanged();
+    }
+
+    private void AñadirLibro(LibroParaReponerDTO libro)
+    {
+        reposicionState.AddLibroToReposicion(libro);
+    }
+
+    private void QuitarLibro(ReposicionItemDTO item)
+    {
+        reposicionState.RemoveLibroFromReposicion(item);
+        StateHasChanged();
+    }
+
+    private void FinalizarReposicion()
+    {
+        navigation.NavigateTo("/reposicion/createreposicion");
+    }
+}

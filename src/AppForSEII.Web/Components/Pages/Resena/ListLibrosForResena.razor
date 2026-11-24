@@ -1,0 +1,191 @@
+@page "/resena/listlibrosforresena"
+@using AppForSEII.Web.API
+@using AppForSEII.Web.Components
+@using Microsoft.AspNetCore.Authorization
+
+@inject ILogger<ListLibrosForResena> logger
+@inject AppForSEIIAPIClient apiservice
+@inject ResenaStateContainer resenaState
+@inject NavigationManager navigation
+
+@attribute [Authorize]
+
+<h3>Seleccionar Libros para Reseñar</h3>
+<div class="container-fluid">
+
+    <div class="row">
+        <div class="col-8">
+            <div class="row">
+                <div class="col">
+                    <div class="input-group mb-3">
+                        <span class="input-group-text" id="etiquetaTipoLibro">Tipo de libro</span>
+                        <input type="text" id="inputTipoLibro" @bind="libroTipoLibro" class="form-control" placeholder="Ej. Tapa Blanda" aria-label="Tipo de libro" aria-describedby="etiquetaTipoLibro">
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="input-group mb-3">
+                        <span class="input-group-text" id="etiquetaGenero">Género</span>
+                        <input type="text" id="inputGenero" @bind="libroGenero" class="form-control" placeholder="Ej. Fantasía" aria-label="Género" aria-describedby="etiquetaGenero">
+                    </div>
+                </div>
+                <div class="col">
+                    <button type="button" class="btn btn-primary" @onclick="@SearchLibros" id="botonBuscarLibros">Buscar libros</button>
+                </div>
+            </div>
+
+            <div class="row">
+                @if (libros == null)
+                {
+                    <p>No tienes libros seleccionados</p>
+                }
+                else
+                {
+                    <div class="mh-100 table-responsive">
+                        <table class="table table-condensed table-hover" id="tablaLibros">
+                            <thead>
+                                <tr>
+                                    <th>Título</th>
+                                    <th>Género</th>
+                                    <th>Editorial</th>
+                                    <th>Tipo Libro</th>
+                                    <th>Autor</th>
+                                    <th>Calif. Media</th>
+                                    <th>Fecha Lanzamiento</th>
+                                    <th>Precio</th>
+                                    <th>Reseñar</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var libro in libros)
+                                {
+                                    <tr id="datosLibro_@libro.Titulo">
+                                        <td>@libro.Titulo</td>
+                                        <td>@libro.Genero</td>
+                                        <td>@libro.Editorial</td>
+                                        <td>@libro.TipoLibro</td>
+                                        <td>@libro.Autor</td>
+                                        <td>@libro.CalificacionMedia</td>
+                                        <td>@libro.FechaLanzamiento.ToString("dd/MM/yyyy")</td>
+                                        <td>@libro.PrecioCompra €</td>
+                                        <td>
+                                            <button class="btn btn-outline-secondary" id="botonAnadir_@libro.Titulo" @onclick="@(() => AddLibro(libro))">Añadir</button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="col-4" hidden="@resenaButtonDisabled">
+            <div class="row">
+                <h3>Carrito de Reseña</h3>
+            </div>
+
+            @foreach (ResenaItemDTO item in resena.ResenaItems)
+            {
+                <div class="row mb-1">
+                    <button type="button" class="btn btn-light" id="botonQuitar_@item.Titulo" @onclick="@(() => RemoveLibroItem(item))">
+                        x @item.Titulo (@item.TipoLibro)
+                    </button>
+                </div>
+            }
+
+            <div class="row mt-2">
+                <button type="button" class="btn btn-primary" id="botonFinalizarResena" @onclick="@ResenaLibros">Finalizar Reseña</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@code{
+
+    private ICollection<LibroParaResenarDTO> ? libros {get;set;} = new List<LibroParaResenarDTO>();
+    private string ? libroTipoLibro;
+    private string ? libroGenero;
+    private string ? messageError;
+
+    // Atajo de solo lectura (propiedad calculada) que apunta directamente al objeto 'Resena' guardado en nuestro servicio en memoria (ResenaStateContainer).
+    // Así, cualquier libro que añadamos o quitemos en esta pantalla se conserva cuando naveguemos a la pantalla Create.
+    private ResenaForCreateDTO resena => resenaState.Resena;
+
+    // Lista de textos que rellenará las opciones (<option>) del desplegable HTML (<select>) de Géneros al cargar la página en OnInitializedAsync.
+    private ICollection<string>? nombresGeneros = new List<string>();
+
+    // Lista de textos que rellenará las opciones (<option>) del desplegable HTML (<select>) de Tipos de Libro al cargar la página en OnInitializedAsync.
+    private ICollection<string>? nombresTipoLibro = new List<string>();
+
+    // Variable enlazada mediante @bind al desplegable de Géneros; guarda la opción exacta que el usuario ha elegido en pantalla (por ejemplo "Fantasía" o "All").
+    private string? libroGenerosSeleccionado;
+
+    // Variable enlazada mediante @bind al desplegable de Tipos de Libro; guarda la opción exacta elegida por el usuario (por ejemplo "Tapa dura" o "All").
+    private string? librosTipoLibroSeleccionados;
+
+    private bool resenaButtonDisabled { get { return resena.ResenaItems.Count == 0; } }
+    private bool showResenaCart = false;
+
+    private void ToggleResenaCart()
+    {
+        showResenaCart = !showResenaCart;
+    }
+
+    private void AddLibro(LibroParaResenarDTO libro)
+    {
+        resenaState.AddLibroToResena(libro);
+    }
+
+    private void RemoveLibroItem(ResenaItemDTO item)
+    {
+        resenaState.RemoveLibrosItemToResena(item);
+        if (resena.ResenaItems.Count == 0) showResenaCart  = true;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        // 1. Cargamos todos los libros sin filtros (null, null)
+        await SearchLibros();
+
+        // 2. Sacamos los géneros y tipos de libro únicos de los libros devueltos para rellenar los <select>
+        if (libros != null)
+        {
+            nombresGeneros = libros
+                .Select(l => l.Genero)
+                .Where(g => !string.IsNullOrEmpty(g))
+                .Distinct()
+                .ToList();
+
+            nombresTipoLibro = libros
+                .Select(l => l.TipoLibro)
+                .Where(t => !string.IsNullOrEmpty(t))
+                .Distinct()
+                .ToList();
+        }
+    }
+
+    protected async Task SearchLibros()
+    {
+        try
+        {
+            libros = await apiservice.GetLibrosParaResenarAsync(libroTipoLibro, libroGenero);
+            messageError = "";
+        }
+        catch (ApiException ex)
+        {
+            libros = new List<LibroParaResenarDTO>();
+            logger.LogError("Error! There was an error while connecting to the GetLibrosParaResenarAsync service");
+        }
+
+        StateHasChanged();
+    }
+
+    private void ResenaLibros()
+    {
+        navigation.NavigateTo("/resena/createresena");
+    }
+
+
+
+}
