@@ -1,0 +1,110 @@
+@page "/reposicion/detailsreposicion"
+@using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
+@inject AppForSEIIAPIClient apiservice
+
+@attribute [Authorize]
+
+<h3>Detalle de la Reposición</h3>
+
+@if (reposicion == null)
+{
+    <p id="ErrorMensaje">@errorMensaje</p>
+}
+else
+{
+    <table class="table table-borderless table-sm">
+        <tr>
+            <th>Administrador</th>
+            <td id="NombreApellidos">@reposicion.NombreAdmin @reposicion.Papellido @reposicion.Sapellido</td>
+        </tr>
+        <tr>
+            <th>Teléfono</th>
+            <td id="Telefono">@reposicion.TelefonoAdmin</td>
+        </tr>
+        <tr>
+            <th>Método de Pago</th>
+            <td id="MetodoPago">@reposicion.MetodoPago</td>
+        </tr>
+        <tr>
+            <th>Fecha de Reposición</th>
+            <td id="FechaReposicion">@reposicion.FechaReposicion.ToString("dd/MM/yyyy HH:mm:ss")</td>
+        </tr>
+        <tr>
+            <th>Precio Total</th>
+            <td id="PrecioTotal">@reposicion.PrecioTotal €</td>
+        </tr>
+    </table>
+
+    <h4>Libros Repuestos</h4>
+
+    <table class="table" id="LibrosRepuestos">
+        <thead>
+            <tr>
+                <th scope="col">Título</th>
+                <th scope="col">Autor</th>
+                <th scope="col">Cantidad</th>
+                <th scope="col">Precio Reposición</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (ReposicionItemDTO item in reposicion.ReposicionItems)
+            {
+                <tr id="ReposicionItem_@item.Titulo">
+                    <td>@item.Titulo</td>
+                    <td>@item.Autor</td>
+                    <td>@item.CantidadReposicion</td>
+                    <td>@item.PrecioReposicion €</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    [Parameter]
+    [SupplyParameterFromQuery]
+    public int ReposicionID { get; set; }
+
+    private ReposicionDetailDTO? reposicion;
+    private string errorMensaje = "";
+
+    [CascadingParameter] //Lo que viene no es un parametro normal sino que lo recibe en cascada desde el componente raiz de la aplicacion
+    private Task<AuthenticationState>? authenticationState { get; set; } //Coge la informacion del usuario que ha iniciado sesion
+
+    protected override async Task OnInitializedAsync()
+    {
+        string userEmail = ""; //guardamos su email
+
+        if (authenticationState is not null) //COmprobamos que blazor nos ha pasdo el estado de autentication en cascada
+        {
+            //Esperamos que se resuelva la tarea para obtener el objeto con los datos de la sesion actual
+            var authState = await authenticationState;
+            //Extraemos el usuario de esa sesion. con la ? evita errores pro si fuera null
+            var user = authState?.User;
+
+            //Vemos si el usaurio existe, tenga una identidad valida y que se haya inciciado correctamente todo
+            if (user?.Identity is not null && user.Identity.IsAuthenticated)
+            {
+                userEmail = user.Identity.Name; //Guardamos el correo
+            }
+        }
+
+        try
+        {
+            //Pedimos a la api los detalles de la reposicion
+            reposicion = await apiservice.GetDetailsForReposicionAsync(ReposicionID);
+        }
+        catch (ApiException)
+        {
+            reposicion = null;
+        }
+
+        if (reposicion == null) //Existe?
+        {
+            errorMensaje = $"No se encontró la reposición con id {ReposicionID}.";
+        }
+        
+        
+    }
+}
