@@ -1,0 +1,121 @@
+@page "/resena/detailsresena"
+@using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
+@inject AppForSEIIAPIClient apiservice
+
+@attribute [Authorize]
+
+<h3>Detalle de la Reseña</h3>
+
+@if (resena == null)
+{
+    <p id="ErrorMensaje">@errorMensaje</p>
+}
+else
+{
+    <table class="table table-borderless table-sm">
+        <tr>
+            <th>Título de la Reseña</th>
+            <td id="TituloResena">@resena.Titulo</td>
+        </tr>
+        <tr>
+            <th>Nombre y Apellidos</th>
+            <td id="NombreApellidos">@resena.NombreUsuario @resena.ApellidoUsuario</td>
+        </tr>
+        <tr>
+            <th>Dirección</th>
+            <td id="DireccionUsuario">@resena.DireccionUsuario</td>
+        </tr>
+        <tr>
+            <th>Teléfono</th>
+            <td id="TelefonoUsuario">@resena.TelefonoUsuario</td>
+        </tr>
+        <tr>
+            <th>Fecha de Reseña</th>
+            <td id="FechaResena">@resena.FechaResena.ToString("dd/MM/yyyy HH:mm:ss")</td>
+        </tr>
+    </table>
+
+    <h4>Libros Reseñados</h4>
+
+    <table class="table" id="LibrosResenados">
+        <thead>
+            <tr>
+                <th scope="col">Título</th>
+                <th scope="col">Tipo de Libro</th>
+                <th scope="col">Editorial</th>
+                <th scope="col">Calificación</th>
+                <th scope="col">Descripción</th>
+                <th scope="col">Precio</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (ResenaItemDTO item in resena.ResenaItems)
+            {
+                <tr id="ResenaItem_@item.Titulo">
+                    <td>@item.Titulo</td>
+                    <td>@item.TipoLibro</td>
+                    <td>@item.Editorial</td>
+                    <td>@item.Calificacion / 5</td>
+                    <td>@item.Descripcion</td>
+                    <td>@item.Precio €</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+
+    [Parameter]
+    [SupplyParameterFromQuery]
+    public int ResenaID {get;set;}
+    private ResenaDetailDTO resena;
+    private string errorMensaje = "";
+
+    [CascadingParameter]  //Le indica a Blazor que no es un parámetro normal ni viene de la URL, sino que lo recibe automáticamente "en cascada" desde el componente raíz de la aplicación
+    private Task<AuthenticationState>? authenticationState { get; set; } // Sirve para obtener la información del usuario que tiene la sesión iniciada en ese momento
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Variable donde guardamos el email
+        string userEmail = "";
+
+        // Comprobamos que Blazor nos haya pasado el estado de autenticación en cascada ([CascadingParameter]).
+        if (authenticationState is not null)
+        {
+            // Esperamos a que se resuelva la tarea para obtener el objeto con los datos de la sesión actual.
+            var authState = await authenticationState;
+            // Extraemos el usuario (ClaimsPrincipal) de esa sesión. El '?' evita errores si authState fuera null.
+            var user = authState?.User;
+
+            // Verificamos que el usuario exista, tenga una identidad válida y haya iniciado sesión correctamente.
+            if (user?.Identity is not null && user.Identity.IsAuthenticated)
+            {             
+                //Guardamos el email del usuario   
+                userEmail = user.Identity.Name;
+            }
+        }
+
+        try {
+            //Pedimos los detalles de la reseña a la API
+            resena = await apiservice.GetDetailsForResenasAsync(ResenaID);
+        }
+        catch (ApiException exception)
+        {
+            resena = null;    
+        }
+        if ((resena == null)) //Comprobamos que la reseña exista 
+        {
+           errorMensaje = $"No se encontró la reseña con id {ResenaID}.";
+        }else if(!string.Equals(resena.DireccionUsuario, userEmail, StringComparison.OrdinalIgnoreCase))  //Comprobamos que el usuario este conectado
+        {
+            resena = null;
+            errorMensaje = $"¡Error! No estás autorizado para ver esta reseña (id={ResenaID}).";
+        }
+
+
+    }
+
+}
