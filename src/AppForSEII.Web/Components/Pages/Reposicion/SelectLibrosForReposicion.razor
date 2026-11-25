@@ -40,6 +40,10 @@
                 {
                     <p>Cargando libros....</p>
                 }
+                else if (libros.Count == 0)
+                {
+                    <p id="sin libros">No hay libros disponibles para reponer</p>
+                }
                 else
                 {
                     <div class="mh-100 table-responsive">
@@ -49,6 +53,7 @@
                                     <th>Título</th>
                                     <th>Autor</th>
                                     <th>Género</th>
+                                    <th>FechaLanzamiento</th>
                                     <th>Precio Reposición</th>
                                     <th>Reponer</th>
                                 </tr>
@@ -60,6 +65,7 @@
                                         <td>@libro.Titulo</td>
                                         <td>@libro.Autor</td>
                                         <td>@libro.Genero</td>
+                                        <td>@libro.FechaLanzamiento.ToString("yyyy/MM/dd")</td>
                                         <td>@libro.PrecioReposicion €</td>
                                         <td>
                                             <button class="btn btn-outline-secondary" id="botonAnadir_@libro.Titulo" @onclick="@(() => AñadirLibro(libro))">Añadir</button>
@@ -92,7 +98,7 @@
             </div>
 
             <div class="row mt-2">
-                <button type="button" class="btn btn-primary" id="botonFinalizarReposicion" @onclick="@FinalizarReposicion">Finalizar Reposición</button>
+                <button type="button" class="btn btn-primary" id="botonFinalizarReposicion" @onclick="@FinalizarReposicion">Reponer Libro</button>
             </div>
         </div>
     </div>
