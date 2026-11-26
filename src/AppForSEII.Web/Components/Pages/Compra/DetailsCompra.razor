@@ -1,0 +1,126 @@
+@page "/compra/detailscompra"
+@using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
+@using AppForSEII.Web.Data
+@using Microsoft.AspNetCore.Identity
+@inject AppForSEIIAPIClient apiservice
+@inject UserManager<ApplicationUser> userManager
+
+@attribute [Authorize]
+
+<h3>Detalle de la Compra</h3>
+
+@if (compra == null)
+{
+    <p id="ErrorMensaje">@errorMensaje</p>
+}
+else
+{
+    <table class="table table-borderless table-sm">
+        <tr>
+            <th>Nombre y Apellidos</th>
+            <td id="NombreApellidos">@compra.NombreCliente @compra.ApellidosCliente</td>
+        </tr>
+        <tr>
+            <th>Dirección</th>
+            <td id="Direccion">@compra.Direccion</td>
+        </tr>
+        <tr>
+            <th>Teléfono</th>
+            <td id="Telefono">@compra.Telefono</td>
+        </tr>
+        <tr>
+            <th>Método de Pago</th>
+            <td id="MetodoPago">@compra.MetodoPago</td>
+        </tr>
+        @if (!string.IsNullOrEmpty(compra.CodigoDescuento))
+        {
+            <tr>
+                <th>Código de Descuento</th>
+                <td id="CodigoDescuento">@compra.CodigoDescuento</td>
+            </tr>
+        }
+        <tr>
+            <th>Fecha de Compra</th>
+            <td id="FechaCompra">@compra.FechaCompra.ToString("dd/MM/yyyy HH:mm:ss")</td>
+        </tr>
+        <tr>
+            <th>Precio Total</th>
+            <td id="PrecioTotal">@compra.PrecioTotal €</td>
+        </tr>
+    </table>
+
+    <h4>Libros Comprados</h4>
+
+    <table class="table" id="LibrosComprados">
+        <thead>
+            <tr>
+                <th scope="col">Título</th>
+                <th scope="col">Género</th>
+                <th scope="col">Editorial</th>
+                <th scope="col">Cantidad</th>
+                <th scope="col">Precio</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (CompraItemDTO item in compra.LibrosComprados)
+            {
+                <tr id="CompraItem_@item.Titulo">
+                    <td>@item.Titulo</td>
+                    <td>@item.Genero</td>
+                    <td>@item.Editorial</td>
+                    <td>@item.Cantidad</td>
+                    <td>@item.PrecioCompra €</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    [Parameter]
+    [SupplyParameterFromQuery]
+    public int CompraID { get; set; }
+
+    private ComprasDetailDTO? compra;
+    private string errorMensaje = "";
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? authenticationState { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        string? telefonoUsuario = null;
+
+        if (authenticationState is not null)
+        {
+            var authState = await authenticationState;
+            var user = authState?.User;
+
+            if (user?.Identity is not null && user.Identity.IsAuthenticated)
+            {
+                var usuario = await userManager.GetUserAsync(user);
+                telefonoUsuario = usuario?.PhoneNumber;
+            }
+        }
+
+        try
+        {
+            compra = await apiservice.GetDetailsForComprasAsync(CompraID);
+        }
+        catch (ApiException)
+        {
+            compra = null;
+        }
+
+        if (compra == null)
+        {
+            errorMensaje = $"No se encontró la compra con id {CompraID}.";
+        }
+        else if (!string.Equals(compra.Telefono, telefonoUsuario, StringComparison.OrdinalIgnoreCase))
+        {
+            compra = null;
+            errorMensaje = $"¡Error! No estás autorizado para ver esta compra (id={CompraID}).";
+        }
+    }
+}
