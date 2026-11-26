@@ -81,6 +81,7 @@ namespace AppForSEII.API.Data
             {
                 ApplicationUser user = new ApplicationUser("1", "Elena", "Navarro Martínez", "elena@uclm.es");
                 user.EmailConfirmed = true;
+                user.PhoneNumber = "661519200";
                 var result = userManager.CreateAsync(user, "Password1234%");
                 result.Wait();
 
@@ -95,6 +96,7 @@ namespace AppForSEII.API.Data
             {
                 ApplicationUser user = new ApplicationUser("2", "Carlos", "González Ruiz", "carlos@uclm.es");
                 user.EmailConfirmed = true;
+                user.PhoneNumber = "691514300";
                 var result = userManager.CreateAsync(user, "Password1234%");
                 result.Wait();
 
@@ -109,6 +111,7 @@ namespace AppForSEII.API.Data
             {
                 ApplicationUser user = new ApplicationUser("3", "Peter", "Jackson", "peter@uclm.es");
                 user.EmailConfirmed = true;
+                user.PhoneNumber = "677579707";
                 var result = userManager.CreateAsync(user, "OtherPass12$");
                 result.Wait();
 
@@ -123,6 +126,7 @@ namespace AppForSEII.API.Data
             {
                 ApplicationUser user = new ApplicationUser("4", "Laura", "Gómez Pérez", "laura@uclm.es");
                 user.EmailConfirmed = true;
+                user.PhoneNumber = "625662006";
                 var result = userManager.CreateAsync(user, "OtherPass12$");
                 result.Wait();
 
