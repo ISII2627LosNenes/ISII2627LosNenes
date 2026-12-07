@@ -9,6 +9,7 @@
 
 @attribute [Authorize]
 
+<PageTitle>Subastar Libros</PageTitle>
 <h3>Seleccionar Libros para Subastar</h3>
 <div class="container-fluid">
 
@@ -35,86 +36,96 @@
                     </div>
                 </div>
                 <div class="col">
-                    <button type="button" class="btn btn-primary" @onclick=@BuscarLibros id="botonBuscarLibros">Buscar
-                        libros</button>
-                    </div>
-                </div>
-
-                <div class="row">
-                    @if (libros == null)
-                    {
-                        <p>Cargando libros....</p>
-                    }
-                    else
-                    {
-                        <div class="mh-100 table-responsive">
-                            <table class="table table-condensed table-hover" id="tablaLibros">
-                                <thead>
-                                    <tr>
-                                        <th>Título</th>
-                                        <th>Autor</th>
-                                        <th>Editorial</th>
-                                        <th>Subastar</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach (var libro in libros)
-                                    {
-                                        <tr id="datosLibro_@libro.Titulo">
-                                            <td>@libro.Titulo</td>
-                                            <td>@libro.Autor</td>
-                                            <td>@libro.Editorial</td>
-                                            <td>
-                                                <button class="btn btn-outline-secondary" id="botonAnadir_@libro.Titulo"
-                                                        @onclick="@(() => AñadirLibro(libro))">Añadir</button>
-                                            </td>
-                                        </tr>
-                                    }
-                                </tbody>
-                            </table>
-                        </div>
-                    }
+                    <button type="button" class="btn btn-primary" @onclick=@BuscarLibros id="botonBuscarLibros">
+                        Buscar libros
+                    </button>
                 </div>
             </div>
 
-            <div class="col-4" hidden="@ocultarCarrito">
-                <div class="row">
-                    <h3>Carrito de Subasta</h3>
-                </div>
-
-                @foreach (SubastaItemDTO item in subasta.SubastaItems)
+            <div class="row">
+                @if (libros == null)
                 {
-                    <div class="row mb-1">
-                        <button type="button" class="btn btn-light" id="botonQuitar_@item.LibroTitulo"
-                                @onclick="@(() => QuitarLibro(item))">
-                            x @item.LibroTitulo - @item.PrecioPuja €
-                        </button>
+                    <p>Cargando libros....</p>
+                }
+                else if (libros.Count == 0)
+                {
+                    <div class="alert alert-warning" role="alert" id="noLibrosDisponibles">
+                        No hay libros disponibles para subastar.
                     </div>
                 }
+                else
+                {
+                    <div class="mh-100 table-responsive">
+                        <table class="table table-condensed table-hover" id="tablaLibros">
+                            <thead>
+                                <tr>
+                                    <th>Título</th>
+                                    <th>Autor</th>
+                                    <th>Editorial</th>
+                                    <th>Tipo de libro</th>
+                                    <th>Subastar</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var libro in libros)
+                                {
+                                    <tr id="datosLibro_@libro.Titulo">
+                                        <td>@libro.Titulo</td>
+                                        <td>@libro.Autor</td>
+                                        <td>@libro.Editorial</td>
+                                        <td>@libro.TipoLibro</td>
+                                        <td>
+                                            <button class="btn btn-outline-secondary" id="botonAnadir_@libro.Titulo"
+                                                    @onclick="@(() => AñadirLibro(libro))">Añadir</button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
 
-                <div class="row mt-3">
-                    <h5>Total: @subastaState.TotalPrice €</h5>
-                </div>
-
-                <div class="row mt-2">
-                    <button type="button" class="btn btn-primary" id="botonFinalizarSubasta"
-                            @onclick=@FinalizarSubasta>Finalizar Subasta</button>
-                </div>
+        <div class="col-4" hidden="@ocultarCarrito">
+            <div class="row">
+                <h3>Carrito de Subasta</h3>
             </div>
 
-        </div>
-    </div>
+            @foreach (SubastaItemDTO item in subasta.SubastaItems)
+            {
+                <div class="row mb-1">
+                    <button type="button" class="btn btn-light" id="botonQuitar_@item.LibroTitulo"
+                            @onclick="@(() => QuitarLibro(item))">
+                        x @item.LibroTitulo - @item.PrecioPuja €
+                    </button>
+                </div>
+            }
 
+            <div class="row mt-3">
+                <h5>Total: @subastaState.TotalPrice €</h5>
+            </div>
+
+            <div class="row mt-2">
+                <button type="button" class="btn btn-primary" id="botonFinalizarSubasta"
+                        disabled="@ocultarCarrito" @onclick=@FinalizarSubasta>
+                    Pujar
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>
 
 @code {
-    private ICollection<LibroParaSubastarDTO> libros;
+    private ICollection<LibroParaSubastarDTO>? libros;
 
     private string errores = "";
     private bool ocultarErrores { get { return errores.Length == 0; } }
     private bool ocultarCarrito { get { return subasta.SubastaItems.Count == 0; } }
 
-    private string libroTitulo { get; set; }
-    private string libroEditorial { get; set; }
+    private string? libroTitulo { get; set; }
+    private string? libroEditorial { get; set; }
 
     private SubastaForCreateDTO subasta => subastaState.Subasta;
 
@@ -127,7 +138,10 @@
     {
         try
         {
-            libros = await apiclient.GetLibrosParaSubastarAsync(libroTitulo, libroEditorial);
+            var titulo = string.IsNullOrWhiteSpace(libroTitulo) ? null : libroTitulo;
+            var editorial = string.IsNullOrWhiteSpace(libroEditorial) ? null : libroEditorial;
+
+            libros = await apiclient.GetLibrosParaSubastarAsync(titulo, editorial);
             errores = "";
         }
         catch (ApiException ex)
