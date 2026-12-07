@@ -1,0 +1,314 @@
+@page "/compra/createcompra"
+
+@using AppForSEII.Web.API
+@using AppForSEII.Web.Data
+@using AppForSEII.Web.Components.Shared
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Identity
+
+@inject AppForSEIIAPIClient apiclient
+@inject CompraStateContainer compraEstado
+@inject NavigationManager Navigation
+@inject UserManager<ApplicationUser> userManager
+
+@attribute [Authorize]
+
+<h3>Crear Compra</h3>
+
+<EditForm Model="compra" OnValidSubmit="OpenDialog">
+    <DataAnnotationsValidator />
+    <ValidationSummary class="row alert alert-danger" id="ValidationError" />
+
+    @if (!string.IsNullOrEmpty(mensajeError))
+    {
+        <div class="row alert alert-danger" role="alert" id="MessageError">
+            @mensajeError
+        </div>
+    }
+
+    <div class="row g-2">
+        <div class="col-md">
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="compra.NombreCliente" class="form-control" id="NombreCliente" />
+                <label for="NombreCliente">Nombre</label>
+            </div>
+        </div>
+        <div class="col-md">
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="compra.ApellidosCliente" class="form-control" id="ApellidosCliente" />
+                <label for="ApellidosCliente">Apellidos</label>
+            </div>
+        </div>
+        <div class="col-md">
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="compra.Telefono" class="form-control" id="Telefono" />
+                <label for="Telefono">Teléfono</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-2">
+        <div class="col-md">
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="compra.Direccion" class="form-control" id="Direccion" />
+                <label for="Direccion">Dirección de envío</label>
+            </div>
+        </div>
+        <div class="col-md">
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="compra.CodigoDescuento"
+                           @bind-Value:after="LimpiarCodigoDescuentoSiVacio"
+                           class="form-control" id="CodigoDescuento" />
+                <label for="CodigoDescuento">Código de descuento (opcional)</label>
+            </div>
+        </div>
+        <div class="col-md">
+            <div class="form-floating mb-3">
+                <InputSelect @bind-Value="compra.MetodoPago" class="form-select" id="MetodoPago">
+                    <option value="">-- Selecciona un método de pago --</option>
+                    <option value="Visa">Visa</option>
+                    <option value="Paypal">PayPal</option>
+                    <option value="GooglePay">Google Pay</option>
+                </InputSelect>
+                <label for="MetodoPago">Método de pago</label>
+            </div>
+        </div>
+    </div>
+
+    @* Campos visuales según el método de pago elegido (no se guardan en BD) *@
+    @if (compra.MetodoPago == "Visa")
+    {
+        <div class="row g-2">
+            <div class="col-md">
+                <div class="form-floating mb-3">
+                    <InputText @bind-Value="numeroTarjeta" class="form-control" id="NumeroTarjeta" />
+                    <label for="NumeroTarjeta">Número de tarjeta</label>
+                </div>
+            </div>
+            <div class="col-md">
+                <div class="form-floating mb-3">
+                    <InputText @bind-Value="fechaCaducidad" class="form-control" id="FechaCaducidad" placeholder="MM/AA" />
+                    <label for="FechaCaducidad">Fecha de caducidad (MM/AA)</label>
+                </div>
+            </div>
+        </div>
+    }
+    else if (compra.MetodoPago == "Paypal")
+    {
+        <div class="row g-2">
+            <div class="col-md-6">
+                <div class="form-floating mb-3">
+                    <InputText @bind-Value="numeroTelefonoPaypal" class="form-control" id="NumeroTelefonoPaypal" />
+                    <label for="NumeroTelefonoPaypal">Número de teléfono de PayPal</label>
+                </div>
+            </div>
+        </div>
+    }
+    else if (compra.MetodoPago == "GooglePay")
+    {
+        <div class="row g-2">
+            <div class="col-md-6">
+                <div class="form-floating mb-3">
+                    <InputText @bind-Value="emailGooglePay" class="form-control" id="EmailGooglePay" />
+                    <label for="EmailGooglePay">Email de Google Pay</label>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="row g-2">
+        <div class="col-md d-flex align-items-center mb-3">
+            <button class="btn btn-primary" type="submit" id="Submit">
+                Realizar compra
+            </button>
+        </div>
+    </div>
+
+    <p></p>
+
+    <h4>Detalle de la compra</h4>
+    <p>
+        <b>Precio Total:</b> <span id="PrecioTotal">@compraEstado.PrecioTotal.ToString("0.00") €</span>
+    </p>
+    <p>
+        <button class="btn btn-outline-primary" type="button" @onclick="ModificarCompraItems" id="ModifyLibros">
+            Modificar libros
+        </button>
+    </p>
+    
+    <div class="mh-100 table-responsive">
+        <table class="table table-condensed table-hover" id="TableOfCompraItems">
+            <thead>
+                <tr>
+                    <th>Título</th>
+                    <th>Género</th>
+                    <th>Editorial</th>
+                    <th>Precio</th>
+                    <th>Cantidad</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in compra.LibrosComprados)
+                {
+                    <tr id="LibroData_@item.Titulo">
+                        <td>@item.Titulo</td>
+                        <td>@item.Genero</td>
+                        <td>@item.Editorial</td>
+                        <td>@item.PrecioCompra €</td>
+                        <td>
+                            <InputNumber @bind-Value="item.Cantidad" class="form-control" id="@($"cantidad_{item.LibroId}")" min="1" />
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</EditForm>
+
+@if (DialogIsOpen)
+{
+    <Dialog Caption="Crear compra"
+            Message="¿Deseas confirmar y realizar la compra de los libros seleccionados?"
+            OnClose="@OnDialogClose"
+            Type="Dialog.Category.SaveNot">
+    </Dialog>
+}
+
+@code {
+    //Cogemos la compra del StateContainer para no perder los datos
+    private CompraForCreateDTO compra => compraEstado.Compra;
+
+    // Datos visuales del metodo de pago, no se guardan en la BD
+    private string numeroTarjeta = "";
+    private string fechaCaducidad = "";
+    private string numeroTelefonoPaypal = "";
+    private string emailGooglePay = "";
+
+    private string mensajeError = "";
+    private bool DialogIsOpen;
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? authenticationState { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        //Sacamos el usuario logueado para rellenar el telefono automaticamente
+        if (authenticationState is not null)
+        {
+            var authState = await authenticationState;
+            var user = authState?.User;
+
+            if (user?.Identity is not null && user.Identity.IsAuthenticated)
+            {
+                var usuario = await userManager.GetUserAsync(user);
+                if (usuario != null && string.IsNullOrEmpty(compra.Telefono))
+                {
+                    compra.Telefono = usuario.PhoneNumber ?? "";
+                }
+            }
+        }
+    }
+
+    //Si se borra el codigo de descuento lo dejamos a null para que no salte el error de longitud
+    private void LimpiarCodigoDescuentoSiVacio()
+    {
+        if (string.IsNullOrWhiteSpace(compra.CodigoDescuento))
+        {
+            compra.CodigoDescuento = null;
+        }
+    }
+
+    //Validamos los campos del metodo de pago antes de abrir el dialogo
+    private void OpenDialog()
+    {
+        mensajeError = "";
+
+        // Comprobación visual de los datos de pago según el método seleccionado
+        if (compra.MetodoPago == "Visa" && (string.IsNullOrWhiteSpace(numeroTarjeta) || string.IsNullOrWhiteSpace(fechaCaducidad)))
+        {
+            mensajeError = "Por favor, introduce el número de tarjeta y la fecha de caducidad de tu Visa.";
+            return;
+        }
+        else if (compra.MetodoPago == "Paypal" && string.IsNullOrWhiteSpace(numeroTelefonoPaypal))
+        {
+            mensajeError = "Por favor, introduce el número de teléfono asociado a tu cuenta de PayPal.";
+            return;
+        }
+        else if (compra.MetodoPago == "GooglePay" && string.IsNullOrWhiteSpace(emailGooglePay))
+        {
+            mensajeError = "Por favor, introduce el email asociado a tu cuenta de Google Pay.";
+            return;
+        }
+
+        DialogIsOpen = true;
+    }
+
+    //Volvemos atras para cambiar los libros del carrito 
+    private void ModificarCompraItems()
+    {
+        Navigation.NavigateTo("/compra/selectlibrosforcompra");
+    }
+
+    private async Task OnDialogClose(bool isOk)
+    {
+        DialogIsOpen = false;
+
+        //Si le da a cancelar no hacemos nada
+        if (!isOk) return;
+
+        // Comprobamos que haya al menos un libro
+        if (compra.LibrosComprados.Count == 0)
+        {
+            mensajeError = "¡Error! Debes incluir al menos un libro en tu carrito de compra.";
+            return;
+        }
+
+        try
+        {
+            //Preparamos el DTO para mandarlo al POST
+            var compraDTO = new CompraForCreateDTO()
+            {
+                NombreCliente = compra.NombreCliente,
+                ApellidosCliente = compra.ApellidosCliente,
+                Direccion = compra.Direccion,
+                Telefono = compra.Telefono,
+                MetodoPago = compra.MetodoPago,
+                CodigoDescuento = string.IsNullOrWhiteSpace(compra.CodigoDescuento) ? null : compra.CodigoDescuento,
+                LibrosComprados = compra.LibrosComprados.Select(ci => new CompraItemDTO()
+                {
+                    LibroId = ci.LibroId,
+                    Titulo = ci.Titulo,
+                    Genero = ci.Genero,
+                    Editorial = ci.Editorial,
+                    Cantidad = ci.Cantidad,
+                    PrecioCompra = ci.PrecioCompra
+                }).ToList()
+            };
+
+            //Llamamos a la API, vaciamos el carrito y vamos a Details
+            var compraCreada = await apiclient.CreateCompraAsync(compraDTO);
+            compraEstado.CompraProcessed();
+            Navigation.NavigateTo($"/compra/detailscompra?CompraID={compraCreada.Id}");
+        }
+        catch (ApiException<ValidationProblemDetails> apiexceptionvalidation)
+        {
+            //Si fallan las validaciones de la API mostramos los errores
+            mensajeError = "Error al procesar tu compra, por favor inténtalo de nuevo.";
+
+            if (apiexceptionvalidation.Result?.Errors?.Values != null)
+            {
+                mensajeError = "";
+                foreach (var errors in apiexceptionvalidation.Result.Errors.Values)
+                {
+                    mensajeError = string.Join("(*) ", mensajeError, string.Join(" (*) ", errors));
+                }
+            }
+        }
+        catch (ApiException)
+        {
+            //Si falla la conexion con el servidor
+            mensajeError = "Error al conectar con el servidor al procesar la compra.";
+        }
+    }
+}
