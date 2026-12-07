@@ -37,20 +37,20 @@ namespace AppForSEII.API.Controllers
             .Select(s => new SubastaDetailDTO( // construye un objeto SubastaDetailDTO con los datos de la subasta y los items que la componen
 
               s.Id,
-               s.Cliente.Name,
+              s.Cliente.Name,
               s.Cliente.Surname,
               // Comprobamos si el teléfono es null antes de intentar convertirlo a Int32
               s.Cliente.PhoneNumber,
               s.PrecioSubasta,
               s.FechaSubasta,
-               // Protegemos la descripción por si viene nula de la BD
-               s.Descripcion ?? "",
+              // Protegemos la descripción por si viene nula de la BD
+              s.Descripcion ?? "",
               s.SubastaItems.Select(si => new SubastaItemDTO(
                 si.Libro.Titulo,
-               si.Libro.Autor,
-               si.Libro.Editorial.Nombre,
-              si.PrecioPuja,
-               // Protegemos también la descripción del item
+                si.Libro.Autor,
+                si.Libro.Editorial.Nombre,
+                si.PrecioPuja,
+                // Protegemos también la descripción del item
                si.Descripcion ?? ""
               )).ToList()
             ))
