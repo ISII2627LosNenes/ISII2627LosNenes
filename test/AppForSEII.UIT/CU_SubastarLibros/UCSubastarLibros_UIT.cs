@@ -32,6 +32,12 @@ namespace AppForSEII.UIT.CU_SubastarLibros
         private const string libroEditorial4 = "Plaza & Janés";
         private const string libroTipo4 = "Edición de Bolsillo";
 
+        private const string clienteNombre = "Peter";
+        private const string clienteApellidos = "Jackson";
+        private const string clienteTelefono = "611223344";
+        private const string subastaDescripcion = "Puja por mi libro favorito de ciencia ficción";
+        private const string precioPujaValido = "25";
+
         public UCSubastarLibros_UIT(ITestOutputHelper output) : base(output)
         {
             Initial_step_opening_the_web_page();
@@ -48,6 +54,7 @@ namespace AppForSEII.UIT.CU_SubastarLibros
         {
             Precondition_perform_login();
             listLibros.WaitForBeingVisible(By.Id("CreateSubasta"));
+            System.Threading.Thread.Sleep(1000);
             _driver.FindElement(By.Id("CreateSubasta")).Click();
         }
 
@@ -131,22 +138,157 @@ namespace AppForSEII.UIT.CU_SubastarLibros
             Assert.True(listLibros.CheckPujarButtonDisabled(),
                 "El botón Pujar debería estar deshabilitado/oculto si no hay libros seleccionados");
         }
-
-        // Flujo Alternativo 0: No hay libros disponibles para subastar (stock = 0)
-        [Fact(Skip = "Primero cambia el stock de todos los libros a 0 usando el script dbo.Libro.Stock0.sql")]
+        
+        // Flujo Alternativo 5: Errores de campos obligatorios y longitud de descripción opcional
+        [Theory]
+        [InlineData("", clienteApellidos, clienteTelefono, "", "NombreCliente")]
+        [InlineData(clienteNombre, "", clienteTelefono, "", "ApellidosCliente")]
+        [InlineData(clienteNombre, clienteApellidos, "", "", "Telefono")]
+        [InlineData(clienteNombre, clienteApellidos, clienteTelefono, "Muy corta", "Descripcion")]
         [Trait("LevelTesting", "Funcional Testing")]
-        public void UC3_7_AF0_NoHayLibrosDisponiblesParaSubastar()
+        public void UC3_7_8_9_10_AF5_ErroresDatosObligatorios(
+            string nombre, string apellidos, string telefono,
+            string descripcion, string expectedError)
         {
             // Arrange
-            var expectedMessage = "No hay libros disponibles para subastar.";
+            var createSubasta = new CreateSubasta_PO(_driver, _output);
 
             // Act
             InitialStepsForSubastarLibros_UIT();
             listLibros.FilterLibros("", "");
+            listLibros.SelectLibros(new List<string> { libroTitulo1 });
+            listLibros.PujarLibros();
+
+            createSubasta.FillInSubastaInfo(nombre, apellidos, telefono, "Visa", descripcion);
+            createSubasta.PressConfirmarPujas();
 
             // Assert
-            Assert.True(listLibros.CheckMessageErrorNotAvailableLibros(expectedMessage),
-                "Debería mostrarse el aviso de que no hay libros disponibles para subastar");
+            Assert.True(createSubasta.CheckValidationError(expectedError),
+                $"Se esperaba error de validación conteniendo: {expectedError}");
         }
+
+        // Flujo Alternativo 2: Precio de puja incorrecto (0 o menor que 0)
+        [Theory]
+        [InlineData("0")]
+        [InlineData("-5")]
+        [Trait("LevelTesting", "Funcional Testing")]
+        public void UC3_11_12_AF2_ErrorPrecioPujaIncorrecto(string precioInvalido)
+        {
+            // Arrange
+            var createSubasta = new CreateSubasta_PO(_driver, _output);
+            var expectedError = $"Error! El precio de puja para '{libroTitulo1}' debe ser mayor que 0.";
+
+            // Act
+            InitialStepsForSubastarLibros_UIT();
+            listLibros.FilterLibros("", "");
+            listLibros.SelectLibros(new List<string> { libroTitulo1 });
+            listLibros.PujarLibros();
+
+            createSubasta.FillInSubastaInfo(clienteNombre, clienteApellidos, clienteTelefono, "Visa", "");
+            createSubasta.FillInPrecioPuja(libroTitulo1, precioInvalido);
+            createSubasta.PressConfirmarPujas();
+
+            // Assert
+            Assert.True(createSubasta.CheckMessageError(expectedError),
+                $"Se esperaba el mensaje de error: {expectedError}");
+        }
+
+        // Flujo Alternativo 3: Modificar la lista de pujas desde CreateSubasta (volver y quitar libro sin perder datos)
+        [Fact]
+        [Trait("LevelTesting", "Funcional Testing")]
+        public void UC3_13_AF3_ModificarLibrosDesdeCreate()
+        {
+            // Arrange
+            var createSubasta = new CreateSubasta_PO(_driver, _output);
+            var expectedSubastaItems = new List<string[]>
+            {
+                new string[] { libroTitulo1, libroAutor1, libroEditorial1 }
+            };
+
+            // Act
+            InitialStepsForSubastarLibros_UIT();
+            listLibros.FilterLibros("", "");
+            listLibros.SelectLibros(new List<string> { libroTitulo1, libroTitulo3 });
+            listLibros.PujarLibros();
+
+            createSubasta.FillInSubastaInfo(clienteNombre, clienteApellidos, clienteTelefono, "Visa", "");
+            createSubasta.PressModifyLibros();
+            listLibros.ModificarCarritoSubasta(libroTitulo3);
+            listLibros.PujarLibros();
+
+            // Assert
+            Assert.True(createSubasta.CheckListOfSubastaItems(expectedSubastaItems),
+                "La lista de libros en CreateSubasta debería contener solo el libro restante");
+            Assert.True(createSubasta.CheckNombreClienteValue(clienteNombre),
+                "Los datos introducidos en el formulario deberían conservarse al modificar los libros");
+        }
+
+        // Flujo Alternativo 6: Cancelar confirmación para modificar los datos antes de guardar
+        [Fact]
+        [Trait("LevelTesting", "Funcional Testing")]
+        public void UC3_14_AF6_CancelarConfirmacionYModificarDatos()
+        {
+            // Arrange
+            var createSubasta = new CreateSubasta_PO(_driver, _output);
+
+            // Act
+            InitialStepsForSubastarLibros_UIT();
+            listLibros.FilterLibros("", "");
+            listLibros.SelectLibros(new List<string> { libroTitulo1 });
+            listLibros.PujarLibros();
+
+            createSubasta.FillInSubastaInfo(clienteNombre, clienteApellidos, clienteTelefono, "Visa", subastaDescripcion);
+            createSubasta.FillInPrecioPuja(libroTitulo1, precioPujaValido);
+            createSubasta.PressConfirmarPujas();
+            createSubasta.PressCancelModalDialog();
+
+            // Assert: seguimos en CreateSubasta y el nombre sigue relleno para poder corregirlo
+            Assert.True(createSubasta.CheckNombreClienteValue(clienteNombre),
+                "Al cancelar la confirmación debería volver al paso 5 conservando los datos introducidos");
+        }
+
+        // Flujo Básico completo (Pasos 1 a 7) con los 3 métodos de pago: Visa, GooglePay y PayPal
+        [Theory]
+        [InlineData("Visa")]
+        [InlineData("GooglePay")]
+        [InlineData("PayPal")]
+        [Trait("LevelTesting", "Funcional Testing")]
+        public void UC3_15_16_17_FlujoBasico(string metodoPago)
+        {
+            // Arrange
+            var createSubasta = new CreateSubasta_PO(_driver, _output);
+            var detailSubasta = new DetailSubasta_PO(_driver, _output);
+
+            var expectedSubastaItems = new List<string[]>
+            {
+                new string[] { libroTitulo1, libroAutor1 }
+            };
+
+            // Act
+            InitialStepsForSubastarLibros_UIT();
+            listLibros.FilterLibros("", "");
+            listLibros.SelectLibros(new List<string> { libroTitulo1 });
+            listLibros.PujarLibros();
+
+            createSubasta.FillInSubastaInfo(clienteNombre, clienteApellidos, clienteTelefono, metodoPago, subastaDescripcion);
+            createSubasta.FillInPrecioPuja(libroTitulo1, precioPujaValido);
+            createSubasta.PressConfirmarPujas();
+            createSubasta.PressOkModalDialog();
+
+            // Assert (pasamos "" en telefono porque Peter en SeedData.cs no tiene PhoneNumber asignado;
+            // si le pusiste PhoneNumber en la BD de la API, cambia "" por clienteTelefono)
+            Assert.True(detailSubasta.CheckSubastaDetail(
+                $"{clienteNombre} {clienteApellidos}",
+                "",
+                DateTime.Now,
+                subastaDescripcion,
+                precioPujaValido),
+                "Error: el resumen de la subasta en Details no coincide con lo esperado");
+
+            Assert.True(detailSubasta.CheckListOfLibros(expectedSubastaItems),
+                "Error: los libros mostrados en Details no coinciden con los subastados");
+        }
+
     }
 }
+

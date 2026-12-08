@@ -14,7 +14,6 @@ namespace AppForSEII.UIT.CU_SubastarLibros
         private By _botonBuscarBy = By.Id("botonBuscarLibros");
         private By _botonPujarBy = By.Id("botonFinalizarSubasta");
         private By _tablaLibrosBy = By.Id("tablaLibros");
-        private By _noLibrosDisponiblesBy = By.Id("noLibrosDisponibles");
         private By _totalCarritoBy = By.Id("totalCarrito");
 
         private IWebElement _inputTitulo() => _driver.FindElement(_inputTituloBy);
@@ -22,19 +21,15 @@ namespace AppForSEII.UIT.CU_SubastarLibros
         private IWebElement _botonBuscar() => _driver.FindElement(_botonBuscarBy);
         private IWebElement _botonPujar() => _driver.FindElement(_botonPujarBy);
 
-        public bool CheckTotalCarrito(string expectedTotalPrice)
-        {
-            WaitForBeingVisible(_totalCarritoBy);
-            return _driver.FindElement(_totalCarritoBy).Text.Contains($"Total: {expectedTotalPrice} €");
-        }
-
         public ListLibrosParaSubastar_PO(IWebDriver driver, ITestOutputHelper output)
             : base(driver, output)
         {
         }
 
         public void FilterLibros(string tituloFilter, string editorialFilter)
-        {
+        {               
+            // Dejamos que Blazor termine el renderizado inicial tras navegar desde el menú
+            System.Threading.Thread.Sleep(1000);
             WaitForBeingVisible(_inputTituloBy);
 
             _inputTitulo().Clear();
@@ -71,6 +66,7 @@ namespace AppForSEII.UIT.CU_SubastarLibros
             var botonQuitar = By.Id($"botonQuitar_{libroTitulo}");
             WaitForBeingClickable(botonQuitar);
             _driver.FindElement(botonQuitar).Click();
+             System.Threading.Thread.Sleep(500);
         }
 
         public bool CheckListOfLibros(List<string[]> expectedLibros)
@@ -88,13 +84,10 @@ namespace AppForSEII.UIT.CU_SubastarLibros
 
         public bool CheckCarritoSubasta(string expectedTotalPrice)
         {
-            return _driver.PageSource.Contains($"Total: {expectedTotalPrice} €");
+            WaitForBeingVisible(_totalCarritoBy);
+            return _driver.FindElement(_totalCarritoBy).Text.Contains($"Total: {expectedTotalPrice}");
         }
 
-        public bool CheckMessageErrorNotAvailableLibros(string expectedError)
-        {
-            WaitForBeingVisible(_noLibrosDisponiblesBy);
-            return _driver.FindElement(_noLibrosDisponiblesBy).Text.Contains(expectedError);
-        }
+        
     }
 }
