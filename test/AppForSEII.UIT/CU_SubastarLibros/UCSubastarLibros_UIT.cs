@@ -34,7 +34,7 @@ namespace AppForSEII.UIT.CU_SubastarLibros
 
         private const string clienteNombre = "Peter";
         private const string clienteApellidos = "Jackson";
-        private const string clienteTelefono = "611223344";
+        private const string clienteTelefono = "677579707";
         private const string subastaDescripcion = "Puja por mi libro favorito de ciencia ficción";
         private const string precioPujaValido = "25";
 
@@ -138,7 +138,7 @@ namespace AppForSEII.UIT.CU_SubastarLibros
             Assert.True(listLibros.CheckPujarButtonDisabled(),
                 "El botón Pujar debería estar deshabilitado/oculto si no hay libros seleccionados");
         }
-        
+
         // Flujo Alternativo 5: Errores de campos obligatorios y longitud de descripción opcional
         [Theory]
         [InlineData("", clienteApellidos, clienteTelefono, "", "NombreCliente")]
@@ -275,11 +275,10 @@ namespace AppForSEII.UIT.CU_SubastarLibros
             createSubasta.PressConfirmarPujas();
             createSubasta.PressOkModalDialog();
 
-            // Assert (pasamos "" en telefono porque Peter en SeedData.cs no tiene PhoneNumber asignado;
-            // si le pusiste PhoneNumber en la BD de la API, cambia "" por clienteTelefono)
+            
             Assert.True(detailSubasta.CheckSubastaDetail(
                 $"{clienteNombre} {clienteApellidos}",
-                "",
+                "677579707",
                 DateTime.Now,
                 subastaDescripcion,
                 precioPujaValido),

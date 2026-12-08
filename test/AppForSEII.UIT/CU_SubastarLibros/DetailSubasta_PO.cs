@@ -17,6 +17,7 @@ namespace AppForSEII.UIT.CU_SubastarLibros
         public bool CheckSubastaDetail(string nameSurname, string telefono,
             DateTime fechaSubasta, string descripcion, string totalPrice)
         {
+            WaitForBeingVisible(By.Id("NameSurname"));
             WaitForBeingVisible(By.Id("TotalPrice"));
             bool result = true;
 
