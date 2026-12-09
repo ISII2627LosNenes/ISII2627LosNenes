@@ -37,7 +37,7 @@ namespace AppForSEII.API.Controllers
                     r.Admin.Name,
                     r.Papellido,
                     r.Sapellido,
-                    r.Admin.PhoneNumber,
+                    r.Telefono ?? r.Admin.PhoneNumber, //Estp lo arreglo ahora para que salga el telefono que no se pasaba bien
                     r.ReposicionItems.First().Libro.Titulo, //Coge el primer titulo de la lista de libros para reponer
                     r.ReposicionItems.First().Libro.Autor,
                     r.ReposicionItems.Sum(ri => ri.CantidadReposicion), //Suma la cantidad de libros repuestos
@@ -152,7 +152,7 @@ namespace AppForSEII.API.Controllers
                 reposicion.Admin.Name,
                 reposicion.Papellido,
                 reposicion.Sapellido,
-                reposicion.Admin.PhoneNumber,
+                reposicion.Telefono ?? reposicion.Admin.PhoneNumber, //Lo cambio ahora porque no se estaba pasando bien el telefono del admin, ahora coge el telefono del admin si no se pasa el telefono en la reposicion
                 reposicion.ReposicionItems.First().Libro.Titulo, //Obtenemos el título del primer libro de la reposición
                 reposicion.ReposicionItems.First().Libro.Autor, //Obtenemos el autor del primer libro de la reposición
                 reposicion.ReposicionItems.Sum(ri => ri.CantidadReposicion), //Obtenemos la cantidad total de libros repuestos
