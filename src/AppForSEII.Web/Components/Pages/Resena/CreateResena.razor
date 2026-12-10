@@ -60,7 +60,7 @@
             </div>
         </div>
         <div class="col-md d-flex align-items-center mb-3">
-            <button class="btn btn-primary" type="submit" @id="Submit">
+            <button class="btn btn-primary" type="submit" id="Submit">
                 Publicar reseña
             </button>
         </div>
@@ -200,7 +200,7 @@
             if(user is not null)
             {
                 if(user.Identity is not null && user.Identity.IsAuthenticated){
-                    resena.NombreUsuario = user.Identity.Name;   //preguntar si aqui es con el nombre del usuario o si es con la dirección
+                    resena.DireccionUsuario = user.Identity.Name; //sirve para poner automaticamente la dirección de la persona
                 }
             }
         }
