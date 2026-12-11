@@ -228,9 +228,8 @@ namespace AppForSEII.UIT.CU_ComprarLibros
             Assert.True(createCompra.CheckListOfCompraItems(expectedCompraItems));
         }
 
-        // CU1_20: No hay libros disponibles para comprar (requiere poner el stock a 0 en BD)
-        [Fact(Skip = "Primero cambia el stock de los libros a 0 usando el script dbo.Libro.Stock0")]
-        //[Fact]
+        // CU1_20: No hay libros disponibles para comprar (requiere ejecutar dbo.Libro.Stock0.sql)
+        [Fact]
         [Trait("LevelTesting", "Funcional Testing")]
         public void UC1_20_AF0_LibrosNotAvailableForCompra()
         {
@@ -239,6 +238,7 @@ namespace AppForSEII.UIT.CU_ComprarLibros
 
             // Act
             InitialStepsForComprarLibros_UIT();
+            listLibros.FilterLibros("", ""); // Sin filtros, para que devuelva todos los libros
 
             // Assert
             Assert.True(listLibros.CheckMessageErrorNotAvailableLibros(expectedMessage),
