@@ -2,32 +2,33 @@ using AppForSEII.UIT.Shared;
 
 namespace AppForSEII.UIT.CU_ReponerLibros
 {
+    //Con el driver gestiona el ciclo de navegador, la url y el login
     public class UC_ReponerLibros_UIT : UC_UIT
     {
         private SelectLibrosForReposicion_PO selectLibros_PO;
         private CreateReposicion_PO createReposicion_PO;
         private DetailsReposicion_PO detailsReposicion_PO;
-
+        //Datos libros sotck = 0
         private const string libroTitulo1 = "It (Eso)";
         private const string libroAutor1 = "Stephen King";
         private const string libroGenero1 = "Terror Psicológico";
         private const string libroFecha1 = "1986/09/15";
         private const string libroPrecio1 = "21 €";
 
-        private const string libroTitulo2 = "Roma Soy Yo";
-
+        private const string libroTitulo2 = "Fundación";
+        //Inicializa las tres funciones con el mismo driver y output para que compartan la sesión del navegador
         public UC_ReponerLibros_UIT(ITestOutputHelper output) : base(output)
         {
             selectLibros_PO = new SelectLibrosForReposicion_PO(_driver, _output);
             createReposicion_PO = new CreateReposicion_PO(_driver, _output);
             detailsReposicion_PO = new DetailsReposicion_PO(_driver, _output);
         }
-
+        //inicia sesion
         private void PrecondicionLogin()
         {
             Perform_login("elena@uclm.es", "Password1234%");
         }
-
+        //Pasos previos como inciar cuenta moverse a reposicion y demas
         private void PasosInicialesReponerLibros()
         {
             PrecondicionLogin();
@@ -37,7 +38,8 @@ namespace AppForSEII.UIT.CU_ReponerLibros
             wait.Until(d => !d.Url.Contains("Account/Login", StringComparison.OrdinalIgnoreCase));
             Thread.Sleep(500);
 
-            By enlaceReponer = By.CssSelector("a[href*='selectlibrosforreposicion']");
+            //Localiza y pulsa en enlace de navegacion hacia la pantalla de seleccion de librospara reponer
+            By enlaceReponer = By.CssSelector("a[href*='selectlibrosforreposicion']"); //Se le dice a selenium como encontrar el enlace de reponer libros sin necesitar el id
             selectLibros_PO.WaitForBeingClickable(enlaceReponer);
             _driver.FindElement(enlaceReponer).Click();
 
@@ -59,7 +61,7 @@ namespace AppForSEII.UIT.CU_ReponerLibros
             PasosInicialesReponerLibros();
             var librosEsperados = new List<string[]>
             {
-                new string[] { tituloEsperado, autorEsperado, generoEsperado, fechaEsperada, precioEsperado }
+                new string[] { tituloEsperado, autorEsperado, generoEsperado, fechaEsperada, precioEsperado } //Lo que se espera
             };
 
             // Act
@@ -77,7 +79,7 @@ namespace AppForSEII.UIT.CU_ReponerLibros
             // Arrange
             PasosInicialesReponerLibros();
 
-            // Act
+            // Act 
             selectLibros_PO.AnadirLibroAlCarrito(libroTitulo1);
             selectLibros_PO.EliminarLibroDelCarrito(libroTitulo1);
 
@@ -98,7 +100,7 @@ namespace AppForSEII.UIT.CU_ReponerLibros
             selectLibros_PO.AnadirLibroAlCarrito(libroTitulo2); // 17 € -> Total 38 €
             selectLibros_PO.EliminarLibroDelCarrito(libroTitulo2);
 
-            // Assert
+            // Assert comprueba que solo se quede el primero y que se actualice el precio total del carrito y que el boton de reponer siga disponible
             Assert.True(selectLibros_PO.ComprobarLibroEnCarrito(libroTitulo1));
             Assert.False(selectLibros_PO.ComprobarLibroEnCarrito(libroTitulo2));
             Assert.True(selectLibros_PO.ComprobarPrecioTotalCarrito("21 €"));
@@ -155,30 +157,35 @@ namespace AppForSEII.UIT.CU_ReponerLibros
             Assert.True(createReposicion_PO.ComprobarListaLibrosReposicion(expectedItems));
         }
 
-        // Flujo Básico completo: Select -> Create (POST) -> Details
-        [Fact]
+        // Flujo Básico completo
+        [Theory]
+        [InlineData("Visa",      "Fahrenheit 451", "Ray Bradbury", "12,5 €", "25 €")]
+        [InlineData("Paypal",    "Roma Soy Yo", "Santiago Posteguillo", "17 €", "34 €")]
+        [InlineData("GooglePay", "El Nombre del Viento", "Patrick Rothfuss", "18,5 €", "37 €")]
         [Trait("LevelTesting", "Funcional Testing")]
-        public void UC2_BF_FlujoBasicoReponerLibros()
+        public void UC2_BF_FlujoBasicoReponerLibros(
+            string metodoPago, string tituloLibro, string autorLibro,
+            string precioUnitario, string precioTotalEsperado)
         {
             // Arrange
             PasosInicialesReponerLibros();
-            selectLibros_PO.AnadirLibroAlCarrito(libroTitulo1);
+            selectLibros_PO.AnadirLibroAlCarrito(tituloLibro);
             selectLibros_PO.ClickReponerLibros();
 
             // Act
-            createReposicion_PO.RellenarFormularioReposicion("Elena", "Navarro", "Martínez", "661519200", "Visa");
-            createReposicion_PO.RellenarCantidadLibro(libroTitulo1, "2");
+            createReposicion_PO.RellenarFormularioReposicion("Elena", "Navarro", "Martínez", "661519200", metodoPago);
+            createReposicion_PO.RellenarCantidadLibro(tituloLibro, "2");
             createReposicion_PO.PulsarReponer();
             createReposicion_PO.ConfirmarReposicion();
 
             // Assert (comprobación real de DetailsReposicion_PO)
             var itemsEsperados = new List<string[]>
             {
-                new string[] { libroTitulo1, libroAutor1, "2", libroPrecio1 }
+                new string[] { tituloLibro, autorLibro, "2", precioUnitario }
             };
 
             Assert.True(detailsReposicion_PO.ComprobarDetalleReposicion(
-                "Elena Navarro Martínez", "661519200", "Visa", DateTime.Now, "42 €"));
+                "Elena Navarro Martínez", "661519200", metodoPago, DateTime.Now, precioTotalEsperado));
             Assert.True(detailsReposicion_PO.ComprobarListaLibrosRepuestos(itemsEsperados));
         }
     }

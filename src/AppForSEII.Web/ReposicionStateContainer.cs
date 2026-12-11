@@ -3,7 +3,7 @@ namespace AppForSEII.Web
 {
     public class ReposicionStateContainer
     {
-        //Creamos la instancia vacia del carrito (esto luego va al post)
+        //Creamos la instancia vacia del carrito (esto luego va al post) y nos permite movernos por la pantalla sin perder los datos del carrito
         public ReposicionForCreateDTO Reposicion{get;set;} = new ReposicionForCreateDTO
         {
             ReposicionItems = new List<ReposicionItemDTO>()
@@ -39,7 +39,7 @@ namespace AppForSEII.Web
             }
             else
             {
-                //Si ya estaba simplemente le añadimos uno en el carrito
+                //Si ya estaba le añadimos uno en el carrito
                 itemExistente.CantidadReposicion++;
             }
             NotifyStateChanged();
