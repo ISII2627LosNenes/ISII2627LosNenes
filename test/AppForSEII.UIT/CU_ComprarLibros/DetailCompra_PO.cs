@@ -22,24 +22,22 @@ namespace AppForSEII.UIT.CU_ComprarLibros
         {
            // Esperamos por NombreApellidos porque solo existe en DetailsCompra (PrecioTotal tambien esta en CreateCompra)
             WaitForBeingVisible(By.Id("NombreApellidos"));
-            bool result = true;
-
-            result = result && _driver.FindElement(By.Id("NombreApellidos")).Text.Contains(nombreApellidos);
-            result = result && _driver.FindElement(By.Id("Direccion")).Text.Contains(direccion);
-            result = result && _driver.FindElement(By.Id("Telefono")).Text.Contains(telefono);
-            result = result && _driver.FindElement(By.Id("MetodoPago")).Text.Contains(metodoPago);
+            bool result = _driver.FindElement(By.Id("NombreApellidos")).Text.Contains(nombreApellidos);
+            result &= _driver.FindElement(By.Id("Direccion")).Text.Contains(direccion);
+            result &= _driver.FindElement(By.Id("Telefono")).Text.Contains(telefono);
+            result &= _driver.FindElement(By.Id("MetodoPago")).Text.Contains(metodoPago);
 
             // Solo comprobamos el codigo de descuento si se ha introducido uno
             if (!string.IsNullOrEmpty(codigoDescuento))
             {
-                result = result && _driver.FindElement(By.Id("CodigoDescuento")).Text.Contains(codigoDescuento);
+                result &= _driver.FindElement(By.Id("CodigoDescuento")).Text.Contains(codigoDescuento);
             }
 
-            result = result && _driver.FindElement(By.Id("PrecioTotal")).Text.Contains(precioTotal);
+            result &= _driver.FindElement(By.Id("PrecioTotal")).Text.Contains(precioTotal);
 
             // Comprobamos que la fecha de compra tiene menos de 1 minuto de diferencia
             var actualCompraDate = DateTime.Parse(_driver.FindElement(By.Id("FechaCompra")).Text);
-            result = result && ((actualCompraDate - fechaCompra) < new TimeSpan(0, 1, 0));
+            result &= ((actualCompraDate - fechaCompra) < new TimeSpan(0, 1, 0));
 
             return result;
         }
