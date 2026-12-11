@@ -35,12 +35,12 @@ namespace AppForSEII.UIT.CU_SubastarLibros
             return result;
         }
 
-        public bool CheckListOfLibros(List<string[]> expectedSubastaItems)
+        public bool CheckListOfLibros(List<string[]> expectedSubastaItems) // Espera a DetailsSubasta y comprueba: "Nombre Apellidos", teléfono, fecha (~Now), descripción y precio total
         {
             return CheckBodyTable(expectedSubastaItems, By.Id("LibrosSubastados"));
         }
 
-        public bool CheckErrorMessage(string expectedError)
+        public bool CheckErrorMessage(string expectedError) // Comprueba el mensaje de error cuando el SubastaID no existe
         {
             WaitForBeingVisible(By.Id("ErrorMessage"));
             return _driver.FindElement(By.Id("ErrorMessage")).Text.Contains(expectedError);

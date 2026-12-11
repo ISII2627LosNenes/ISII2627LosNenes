@@ -26,7 +26,7 @@ namespace AppForSEII.UIT.CU_SubastarLibros
         {
         }
 
-        public void FilterLibros(string tituloFilter, string editorialFilter)
+        public void FilterLibros(string tituloFilter, string editorialFilter) // escribe ambos filtros y pulsa el botón de buscar, escribe "" si no se quiere filtrar por ese campo
         {               
             // Dejamos que Blazor termine el renderizado inicial tras navegar desde el menú
             System.Threading.Thread.Sleep(1000);
@@ -45,7 +45,7 @@ namespace AppForSEII.UIT.CU_SubastarLibros
             System.Threading.Thread.Sleep(2000);
         }
 
-        public void SelectLibros(List<string> libroTitulos)
+        public void SelectLibros(List<string> libroTitulos) //pulsa el botón de añadir al carrito de cada libro cuyo título esté en la lista libroTitulos
         {
             foreach (var libroTitulo in libroTitulos)
             {
@@ -55,13 +55,13 @@ namespace AppForSEII.UIT.CU_SubastarLibros
             }
         }
 
-        public void PujarLibros()
+        public void PujarLibros() //pulsa el botón de finalizar subasta, que lleva a la pantalla de crear subasta
         {
             WaitForBeingClickable(_botonPujarBy);
             _botonPujar().Click();
         }
 
-        public void ModificarCarritoSubasta(string libroTitulo)
+        public void ModificarCarritoSubasta(string libroTitulo) //quita el libro pulsando en la "x" sin salir de esa pantalla
         {
             var botonQuitar = By.Id($"botonQuitar_{libroTitulo}");
             WaitForBeingClickable(botonQuitar);
@@ -69,20 +69,18 @@ namespace AppForSEII.UIT.CU_SubastarLibros
              System.Threading.Thread.Sleep(500);
         }
 
-        public bool CheckListOfLibros(List<string[]> expectedLibros)
+        public bool CheckListOfLibros(List<string[]> expectedLibros) //comprueba que la tabla de libros contiene los libros esperados, cada libro es un array de strings con [titulo, autor, editorial, tipoLibro]
         {
             return CheckBodyTable(expectedLibros, _tablaLibrosBy);
         }
 
-        public bool CheckPujarButtonDisabled()
+        public bool CheckPujarButtonDisabled() //si no hay libros seleccionados, el botón de pujar debe estar deshabilitado, devuelve true si está deshabilitado y false si está habilitado
         {
-            // En ListLibrosParaSubastar.razor, cuando no hay libros el carrito tiene hidden="true"
-            // y el botón tiene disabled="true", así que comprobamos ambas cosas
             var boton = _botonPujar();
             return !boton.Enabled || !boton.Displayed;
         }
 
-        public bool CheckCarritoSubasta(string expectedTotalPrice)
+        public bool CheckCarritoSubasta(string expectedTotalPrice) // comprueba que el total del carrito de la subasta es el esperado, devuelve true si coincide y false si no coincide
         {
             WaitForBeingVisible(_totalCarritoBy);
             return _driver.FindElement(_totalCarritoBy).Text.Contains($"Total: {expectedTotalPrice}");
