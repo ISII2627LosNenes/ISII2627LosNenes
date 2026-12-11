@@ -72,14 +72,7 @@ namespace AppForSEII.UIT.ResenaLibros
 
         public bool CheckFinalizarResenaNotAvailable()
         {
-            try
-            {
-                return !_finalizarResenaButton().Displayed;
-            }
-            catch (NoSuchElementException)
-            {
-                return true;
-            }
+            return !_finalizarResenaButton().Displayed;
         }
 
         public bool CheckLibroEnCarrito(string titulo)

@@ -21,7 +21,7 @@ namespace AppForSEII.UIT.ResenaLibros
         private const string libroEditorial1 = "Ediciones Nova";
         private const string libroTipo1 = "Tapa Blanda";
         private const string libroAutor1 = "Frank Herbert";
-        private const string libroCalif1 = "3";
+        private const string libroCalif1 = "5";
         private const string libroFecha1 = "01/08/1965";
         private const string libroPrecio1 = "19,99 €";
 
@@ -41,21 +41,11 @@ namespace AppForSEII.UIT.ResenaLibros
             Perform_login("peter@uclm.es", "OtherPass12$");
         }
 
-       /* private void InitialStepsForResenaLibros_UIT() {
-            Precondition_perform_login();
-            System.Threading.Thread.Sleep(1000);
-            // spinner/loader gone
-            //Wait for the page to finish changing,
-            var wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(30));
-            wait.Until(d => d.FindElements(By.CssSelector(".loading, .spinner")).Count == 0); 
-            listaLibros.WaitForBeingClickable(By.Id("CreateResena"));
-            _driver.FindElement(By.Id("CreateResena")).Click();
-        }*/
 
         private void InitialStepsForResenaLibros_UIT()
         {
             Precondition_perform_login();
-            System.Threading.Thread.Sleep(500); 
+            System.Threading.Thread.Sleep(500); //Sirve para esperar y no de error ya que la pagina todavia no se ha cargado
             var wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(30));
             wait.IgnoreExceptionTypes(typeof(NoSuchElementException), typeof(StaleElementReferenceException), typeof(ElementClickInterceptedException));
             wait.Until(d => d.FindElements(By.CssSelector(".loading, .spinner")).Count == 0);
@@ -70,9 +60,9 @@ namespace AppForSEII.UIT.ResenaLibros
 
         [Fact]
         [Trait("LevelTesting", "Funcional Testing")]
-        public void CU4_01_BasicFlow()
+        public void CU4_01_BasicFlow()  //Este corresponde con el flujo notmal
         {
-            //Arrange
+            //Arrange, establezco los parametros que voy a poner en la reseña (son sus libros, daots...)
             var createResena = new CreateResena_PO(_driver, _output);
             var detailsResena = new DetailsResena_PO(_driver, _output);
 
@@ -84,20 +74,21 @@ namespace AppForSEII.UIT.ResenaLibros
 
             string calificacion1 = "5";
             string descripcion1 = "Obra maestra de la ciencia ficción.";
-            string calificacion2 = "4";
+            string calificacion2 = "5";
             string descripcion2 = "Muy entretenido e interesante.";
-            //Act
 
-            InitialStepsForResenaLibros_UIT();  
+            //Act, hago una simulación de lo que haria el usuario (desde iniciar sesión hasta presionar el boton de acpetar)
 
-            listaLibros.SeleccionarLibros(new List<string> { libroTitulo1, libroTitulo2 });
-            listaLibros.FinalizarResena();
+            InitialStepsForResenaLibros_UIT();  //simulo que me logeo
 
-            createResena.LlenarResenaInfo(tituloResena, nombre, apellidos, direccion, telefono);
-            createResena.LlenarResenaItems(libroId1, calificacion1, descripcion1);
+            listaLibros.SeleccionarLibros(new List<string> { libroTitulo1, libroTitulo2 });  //simulo que selecciono unos determinados libros
+            listaLibros.FinalizarResena();   //le doy al boton de finalizar resena
+
+            createResena.LlenarResenaInfo(tituloResena, nombre, apellidos, direccion, telefono);    //Rellena datos del usuario
+            createResena.LlenarResenaItems(libroId1, calificacion1, descripcion1);  //Relleno la calificacion y la descripción de los dos libros seleccionados
             createResena.LlenarResenaItems(libroId2, calificacion2, descripcion2);
-            createResena.PressPublicarResena();
-            createResena.PressOkModalDialog();
+            createResena.PressPublicarResena();                                     // Le doy al boton de publicar
+            createResena.PressOkModalDialog();                                      //Confirmo darle al boton de publicar 
 
             //Assert, miro por seaprado los detaalles y la lista de libros
 
@@ -121,9 +112,10 @@ namespace AppForSEII.UIT.ResenaLibros
 
 
         // COMO NO TENGO UN LIBRO QUE SOLO TENGA EL SOLO UN TIPO DE LIBRO Y GENERO HAGO 3 métodos FACT PARA QUE NO DE ERROR LAS PRUEBAS
+        // Equivale al AF0 (filtrar por tipo de libro)
         [Fact]
         [Trait("LevelTesting", "Funcional Testing")]
-        public void CU4_02_AF1_FilteringByTipoLibro()  // Método con el que filtro por tapa blanda
+        public void CU4_02_AF0_FilteringByTipoLibro()  // Método con el que filtro por tapa blanda
         {
             // Arrange
             var expectedLibros = new List<string[]>
@@ -142,9 +134,11 @@ namespace AppForSEII.UIT.ResenaLibros
                 "Error: la lista de libros filtrados por tipo de libro no es la esperada");
         }
 
+        //Equivale al AF0 (filtrar por genero)
+
         [Fact]
         [Trait("LevelTesting", "Funcional Testing")]
-        public void CU4_03_AF1_FilteringByGenero() // Método con el que filtro por género = "Fantasía Épica"
+        public void CU4_03_AF0_FilteringByGenero() // Método con el que filtro por género = "Fantasía Épica"
         {
             // Arrange
             var expectedLibros = new List<string[]>
@@ -162,9 +156,10 @@ namespace AppForSEII.UIT.ResenaLibros
                 "Error: la lista de libros filtrados por género no es la esperada");
         }
 
+        //Equivale a AF0 (Filtrar por tipo de libro y genero)
         [Fact]
         [Trait("LevelTesting", "Funcional Testing")]
-        public void CU4_04_AF1_FilteringByTipoLibroAndGenero()  // Filtro por el genero y el tipo de libro de dune
+        public void CU4_04_AF0_FilteringByTipoLibroAndGenero()  // Filtro por el genero y el tipo de libro de dune
         {
             // Arrange
             var expectedLibros = new List<string[]>
@@ -181,9 +176,11 @@ namespace AppForSEII.UIT.ResenaLibros
                 "Error: la lista de libros filtrados por tipo de libro y género no es la esperada");
         }
 
+        //Equivale a AF1 (el boton de reseña no esta disponible porque el usuario no a seleccionado libros)
+
         [Fact]
         [Trait("LevelTesting", "Funcional Testing")]
-        public void CU4_05_FinalizarResenaNotAvailable()
+        public void CU4_05_AF1_FinalizarResenaNotAvailable()
         {
             // Arrange
 
@@ -198,9 +195,10 @@ namespace AppForSEII.UIT.ResenaLibros
                 "Error: el botón de Finalizar Reseña no debería estar disponible con el carrito vacío");  // comprueba que el carrito vuelve a ocultarse y el botón desaparece.
         }
 
+        //Rquivale al AF2 (donde el Cliente modifica libros seleccionados)
         [Fact]
         [Trait("LevelTesting", "Funcional Testing")]
-        public void CU4_06_AF3_ModifySelectedLibros()
+        public void CU4_06_AF2_ModifySelectedLibros()
         {
             //Arrange
 
@@ -211,10 +209,10 @@ namespace AppForSEII.UIT.ResenaLibros
             listaLibros.ModificarCarrito(libroTitulo2);
 
             //Assert
-            Assert.True(listaLibros.CheckLibroEnCarrito(libroTitulo1) && !listaLibros.CheckLibroEnCarrito(libroTitulo2));
+            Assert.True(listaLibros.CheckLibroEnCarrito(libroTitulo1) && !listaLibros.CheckLibroEnCarrito(libroTitulo2));// Compruebo que en el carrito no se encurntren el libro que he quitado
         }
 
-
+        //Equivale a AF3 (Algun dato obligatorio no esta introducido)
         [Theory]
         [InlineData("", "Peter", "Jackson", "peter@uclm.es", "611223344", "5", "Gran libro", "The Titulo field is required.")]
         [InlineData("Corto", "Peter", "Jackson", "peter@uclm.es", "611223344", "5", "Gran libro", "The field Titulo must be a string with a minimum length of 10 and a maximum length of 20.")]
@@ -223,7 +221,7 @@ namespace AppForSEII.UIT.ResenaLibros
         [InlineData("Reseña: Mola dune", "Peter", "Jackson", "", "611223344", "5", "Gran libro", "The DireccionUsuario field is required.")]
         [InlineData("Reseña: Mola dune", "Peter", "Jackson", "peter@uclm.es", "611223344", "6", "Gran libro", "The field Calificacion must be between 1 and 5.")]
         [Trait("LevelTesting", "Funcional Testing")]
-        public void CU4_07_08_09_10_11_12_AF5_TestingErrorsMandatoryData(
+        public void CU4_07_08_09_10_11_12_AF3_TestingErrorsMandatoryData(
             string titulo, string nombre, string apellidos, string direccion, string telefono,
             string calificacion, string descripcion, string expectedMessageError)
         {
@@ -245,9 +243,10 @@ namespace AppForSEII.UIT.ResenaLibros
                 $"Error: no se mostró el mensaje de validación esperado: {expectedMessageError}");
         }
 
+        //Equivale al AF3
         [Fact]
         [Trait("LevelTesting", "Funcional Testing")]
-        public void CU4_15_AF5_DireccionNoEncontrada()  //este metodo lo hago fact ya que salta cuando pulso la confirmación de hacer la reseña (PressOkModalDialog) y no cuando hago el PressPublicarResena
+        public void CU4_15_AF3_DireccionNoEncontrada()  //este metodo lo hago fact ya que salta cuando pulso la confirmación de hacer la reseña (PressOkModalDialog) y no cuando hago el PressPublicarResena
         {
             //Arrange
             var createResena = new CreateResena_PO(_driver, _output);
@@ -275,9 +274,10 @@ namespace AppForSEII.UIT.ResenaLibros
                 $"Error: no se mostró el mensaje esperado: {expectedMessageError}");
         }
 
+        //Equivale al AF03
         [Fact]
-        [Trait("LevelTesting", "Funcional Testing")]
-        public void CU4_16_AF5_DireccionNoEncontrada()  //este metodo lo hago fact ya que salta cuando pulso la confirmación de hacer la reseña (PressOkModalDialog) y no cuando hago el PressPublicarResena
+        [Trait("LevelTesting", "Funcional Testing")]       // Este método es para probar que el titulo empieza por "Reseña" 
+        public void CU4_16_AF3_TituloResenaMalEmpezado()  //este metodo lo hago fact ya que salta cuando pulso la confirmación de hacer la reseña (PressOkModalDialog) y no cuando hago el PressPublicarResena
         {
             //Arrange
             var createResena = new CreateResena_PO(_driver, _output);
@@ -305,9 +305,11 @@ namespace AppForSEII.UIT.ResenaLibros
                 $"Error: no se mostró el mensaje esperado: {expectedMessageError}");
         }
 
+
+        //Equivale al AF4 (donde se comprueba que persisten los datos cuando modificamos el carrito)
         [Fact]
         [Trait("LevelTesting", "Funcional Testing")]
-        public void CU4_17_AF6_ModifyResenaItems()
+        public void CU4_17_AF4_ModifyResenaItems()   //Con este método compruebo que al modifcar los libros a la hora del Create siga poniendo los mismos datos que habia introducido en la reseña
         {
             //Arrange
             var createResena = new CreateResena_PO(_driver, _output);
