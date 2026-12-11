@@ -9,6 +9,8 @@ namespace AppForSEII.UIT.CU_SubastarLibros
 {
     public class UCSubastarLibros_UIT : UC_UIT
     {
+        // Datos constantes de prueba que coinciden con los registros cargados por SeedData.cs en SQL Server
+        // (ordenados alfabéticamente por título, igual que los devuelve LibroController.GetLibrosParaSubastar)
         private ListLibrosParaSubastar_PO listLibros;
 
         // Datos de libros con Stock > 0 según SeedData.cs (ordenados por Título)
@@ -38,18 +40,19 @@ namespace AppForSEII.UIT.CU_SubastarLibros
         private const string subastaDescripcion = "Puja por mi libro favorito de ciencia ficción";
         private const string precioPujaValido = "25";
 
+        // Se ejecuta antes de cada test: abre la web principal e inicializa el PageObject de la pantalla de selección
         public UCSubastarLibros_UIT(ITestOutputHelper output) : base(output)
         {
             Initial_step_opening_the_web_page();
             listLibros = new ListLibrosParaSubastar_PO(_driver, _output);
         }
-
+        // Precondición del CU3: inicia sesión como un cliente registrado en la BD
         private void Precondition_perform_login()
         {
             // Pon aquí un usuario válido que exista en la BD de AppForSEII.Web
             Perform_login("peter@uclm.es", "OtherPass12$");
         }
-
+        // Pasos comunes a todos los tests: hacer login, esperar a que cargue el menú lateral y pulsar "Subastar Libros"
         private void InitialStepsForSubastarLibros_UIT()
         {
             Precondition_perform_login();
@@ -213,6 +216,7 @@ namespace AppForSEII.UIT.CU_SubastarLibros
 
             createSubasta.FillInSubastaInfo(clienteNombre, clienteApellidos, clienteTelefono, "Visa", "");
             createSubasta.PressModifyLibros();
+            // vuelve a la pantalla de selección de libros y quita uno del carrito
             listLibros.ModificarCarritoSubasta(libroTitulo3);
             listLibros.PujarLibros();
 
@@ -224,7 +228,7 @@ namespace AppForSEII.UIT.CU_SubastarLibros
         }
 
         // Flujo Alternativo 6: Cancelar confirmación para modificar los datos antes de guardar
-        [Fact]
+        [Fact] // prueba unica con un solo conjunto de datos 
         [Trait("LevelTesting", "Funcional Testing")]
         public void UC3_14_AF6_CancelarConfirmacionYModificarDatos()
         {
@@ -248,14 +252,14 @@ namespace AppForSEII.UIT.CU_SubastarLibros
         }
 
         // Flujo Básico completo (Pasos 1 a 7) con los 3 métodos de pago: Visa, GooglePay y PayPal
-        [Theory]
+        [Theory] //prueba dirigida por datos (uno por cada inlineData) para probar los 3 métodos de pago
         [InlineData("Visa")]
         [InlineData("GooglePay")]
         [InlineData("PayPal")]
-        [Trait("LevelTesting", "Funcional Testing")]
+        [Trait("LevelTesting", "Funcional Testing")] // etiqueta para filtrar pruebas de nivel funcional
         public void UC3_15_16_17_FlujoBasico(string metodoPago)
         {
-            // Arrange
+            // Arrange (crea los Page Objects para las páginas de la subasta y prepara los mensajes esperados)
             var createSubasta = new CreateSubasta_PO(_driver, _output);
             var detailSubasta = new DetailSubasta_PO(_driver, _output);
 
@@ -264,9 +268,10 @@ namespace AppForSEII.UIT.CU_SubastarLibros
                 new string[] { libroTitulo1, libroAutor1 }
             };
 
-            // Act
+            // Act (ejecuta los pasos del flujo básico, reproduciendo la interacción del usuario con la web)
             InitialStepsForSubastarLibros_UIT();
             listLibros.FilterLibros("", "");
+            // selecciona un libro y pulsa el botón Pujar
             listLibros.SelectLibros(new List<string> { libroTitulo1 });
             listLibros.PujarLibros();
 
@@ -275,7 +280,7 @@ namespace AppForSEII.UIT.CU_SubastarLibros
             createSubasta.PressConfirmarPujas();
             createSubasta.PressOkModalDialog();
 
-            
+            // Assert (comprueba que la página de detalles de la subasta muestra los datos correctos)
             Assert.True(detailSubasta.CheckSubastaDetail(
                 $"{clienteNombre} {clienteApellidos}",
                 "677579707",
