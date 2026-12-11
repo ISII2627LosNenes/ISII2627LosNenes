@@ -55,6 +55,33 @@ namespace AppForSEII.UIT.CU_SubastarLibros
             {
                 _descripcion().SendKeys(descripcion);
             }
+
+
+            if (metodoPago == "Visa")
+            {
+                WaitForBeingVisible(By.Id("NumeroTarjeta"));
+                var tarjeta = _driver.FindElement(By.Id("NumeroTarjeta"));
+                tarjeta.Clear();
+                tarjeta.SendKeys("4532015112830366");
+
+                var caducidad = _driver.FindElement(By.Id("FechaCaducidad"));
+                caducidad.Clear();
+                caducidad.SendKeys("12/28");
+            }
+            else if (metodoPago == "GooglePay")
+            {
+                WaitForBeingVisible(By.Id("EmailGooglePay"));
+                var email = _driver.FindElement(By.Id("EmailGooglePay"));
+                email.Clear();
+                email.SendKeys("peter@uclm.es");
+            }
+            else if (metodoPago == "PayPal")
+            {
+                WaitForBeingVisible(By.Id("NumeroTelefonoPaypal"));
+                var telPaypal = _driver.FindElement(By.Id("NumeroTelefonoPaypal"));
+                telPaypal.Clear();
+                telPaypal.SendKeys("600111222");
+            }
         }
 
         public void FillInPrecioPuja(string libroTitulo, string precioPuja)
