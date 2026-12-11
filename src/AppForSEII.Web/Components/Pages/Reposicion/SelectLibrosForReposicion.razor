@@ -42,7 +42,7 @@
                 }
                 else if (libros.Count == 0)
                 {
-                    <p id="sin libros">No hay libros disponibles para reponer</p>
+                    <p id="sinlibros">No hay libros disponibles para reponer</p>
                 }
                 else
                 {
@@ -94,7 +94,7 @@
             }
 
             <div class="row mt-3">
-                <h5>Total: @reposicionState.PrecioTotal €</h5>
+                <h5 id="precioTotalCarrito">Total: @reposicionState.PrecioTotal €</h5>
             </div>
 
             <div class="row mt-2">
