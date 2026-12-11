@@ -66,10 +66,8 @@
         </div>
         <div class="col-md">
             <div class="form-floating mb-3">
-                <InputText @bind-Value="subasta.Descripcion"
-                           @bind-Value:after="NormalizarDescripcion"
-                           class="form-control"
-                           id="Descripcion" />
+                <InputText @bind-Value="subasta.Descripcion" @bind-Value:after="NormalizarDescripcion"
+                           class="form-control" id="Descripcion" />
                 <label for="Descripcion">Descripción adicional (opcional, 20-100 caracteres)</label>
             </div>
         </div>
@@ -79,7 +77,46 @@
             </button>
         </div>
     </div>
-
+    @* Campos visuales según el método de pago elegido (no se guardan en BD) *@
+    @if (subasta.MetodoPago == 1)
+    {
+        <div class="row g-2">
+            <div class="col-md">
+                <div class="form-floating mb-3">
+                    <InputText @bind-Value="numeroTarjeta" class="form-control" id="NumeroTarjeta" />
+                    <label for="NumeroTarjeta">Número de tarjeta</label>
+                </div>
+            </div>
+            <div class="col-md">
+                <div class="form-floating mb-3">
+                    <InputText @bind-Value="fechaCaducidad" class="form-control" id="FechaCaducidad" placeholder="MM/AA" />
+                    <label for="FechaCaducidad">Fecha de caducidad (MM/AA)</label>
+                </div>
+            </div>
+        </div>
+    }
+    else if (subasta.MetodoPago == 7)
+    {
+        <div class="row g-2">
+            <div class="col-md-6">
+                <div class="form-floating mb-3">
+                    <InputText @bind-Value="emailGooglePay" class="form-control" id="EmailGooglePay" />
+                    <label for="EmailGooglePay">Email de Google Pay</label>
+                </div>
+            </div>
+        </div>
+    }
+    else if (subasta.MetodoPago == 4)
+    {
+        <div class="row g-2">
+            <div class="col-md-6">
+                <div class="form-floating mb-3">
+                    <InputText @bind-Value="numeroTelefonoPaypal" class="form-control" id="NumeroTelefonoPaypal" />
+                    <label for="NumeroTelefonoPaypal">Número de teléfono de PayPal</label>
+                </div>
+            </div>
+        </div>
+    }
     <p></p>
     <h4>Detalle de la subasta</h4>
     <p>
@@ -108,16 +145,12 @@
                         <td>@item.Autor</td>
                         <td>@item.Editorial</td>
                         <td>
-                            <InputNumber @bind-Value="item.PrecioPuja"
-                                         class="form-control"
-                                         step="0.01"
+                            <InputNumber @bind-Value="item.PrecioPuja" class="form-control" step="0.01"
                                          id="@($"precioPuja_{item.LibroTitulo}")" />
                         </td>
                         <td>
-                            <button class="btn btn-outline-danger btn-sm"
-                                    type="button"
-                                    id="@($"removeLibro_{item.LibroTitulo}")"
-                                    @onclick="@(() => EliminarSubastaItem(item))">
+                            <button class="btn btn-outline-danger btn-sm" type="button"
+                                    id="@($"removeLibro_{item.LibroTitulo}")" @onclick="@(() => EliminarSubastaItem(item))">
                                 Eliminar
                             </button>
                         </td>
@@ -130,10 +163,8 @@
 
 @if (DialogIsOpen)
 {
-    <Dialog Caption="Confirmar subasta"
-            Message="¿Deseas confirmar las pujas para los libros seleccionados?"
-            OnClose="@OnDialogClose"
-            Type="Dialog.Category.SaveNot">
+    <Dialog Caption="Confirmar subasta" Message="¿Deseas confirmar las pujas para los libros seleccionados?"
+            OnClose="@OnDialogClose" Type="Dialog.Category.SaveNot">
     </Dialog>
 }
 
@@ -145,6 +176,10 @@
     private bool DialogIsOpen;
     private bool OkCancel = false;
     string mensaje = "";
+    private string numeroTarjeta = "";
+    private string fechaCaducidad = "";
+    private string numeroTelefonoPaypal = "";
+    private string emailGooglePay = "";
 
     protected override void OnInitialized()
     {
@@ -180,7 +215,22 @@
             mensaje = $"Error! El precio de puja para '{itemInvalido.LibroTitulo}' debe ser mayor que 0.";
             return;
         }
-
+                // Comprobación visual de los datos según el método de pago seleccionado
+        if (subasta.MetodoPago == 1 && (string.IsNullOrWhiteSpace(numeroTarjeta) || string.IsNullOrWhiteSpace(fechaCaducidad)))
+        {
+            mensaje = "Por favor, introduce el número de tarjeta y la fecha de caducidad de tu Visa.";
+            return;
+        }
+        else if (subasta.MetodoPago == 7 && string.IsNullOrWhiteSpace(emailGooglePay))
+        {
+            mensaje = "Por favor, introduce el email asociado a tu cuenta de Google Pay.";
+            return;
+        }
+        else if (subasta.MetodoPago == 4 && string.IsNullOrWhiteSpace(numeroTelefonoPaypal))
+        {
+            mensaje = "Por favor, introduce el número de teléfono asociado a tu cuenta de PayPal.";
+            return;
+        }
         DialogIsOpen = true;
     }
 
