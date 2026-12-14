@@ -345,6 +345,64 @@ namespace AppForSEII.UIT.ResenaLibros
             Assert.True(createResena.CheckResenaInfo(tituloResena, nombre, apellidos, direccion, telefono),
                 "Error: los datos introducidos en el formulario no se han conservado");
         }
+
+        [Fact]
+        [Trait("LevelTesting", "Funcional Testing")]
+        public void CU4_BF_AF0_AF0_AF2() 
+        {
+            //Arrange
+            var createResena = new CreateResena_PO(_driver, _output);
+            var detailsResena = new DetailsResena_PO(_driver, _output);
+
+            string tituloResena = "Reseña: Mola Dune";
+            string nombre = "Peter";
+            string apellidos = "Jackson";
+            string direccion = "peter@uclm.es";
+            string telefono = "611223344";
+
+            string calificacion2 = "5";
+            string descripcion2 = "Muy entretenido e interesante.";
+
+            //Act
+
+            InitialStepsForResenaLibros_UIT();  
+            //1
+            listaLibros.FilterLibros(libroTipo1, "");
+            //2
+            listaLibros.SeleccionarLibros(new List<string>{libroTitulo1});
+            //3
+            listaLibros.FilterLibros("", libroGenero2);
+            //4
+            listaLibros.SeleccionarLibros(new List<string>{libroTitulo2});
+            //5
+            listaLibros.ModificarCarrito(libroTitulo1);
+            
+            listaLibros.FinalizarResena();   
+
+            createResena.LlenarResenaInfo(tituloResena, nombre, apellidos, direccion, telefono);    
+            createResena.LlenarResenaItems(libroId2, calificacion2, descripcion2);
+            createResena.PressPublicarResena();                                     
+            createResena.PressOkModalDialog();
+                                       
+
+            //Assert
+
+            Assert.True(detailsResena.CheckDetallesResena(
+                tituloResena,
+                $"{nombre} {apellidos}",
+                direccion,
+                telefono,
+                DateTime.Now),
+                "Error: los datos generales de la reseña no son los esperados");   
+
+            var expectedResenaItems = new List<string[]>
+            {
+                new string[] { libroTitulo2, libroTipo2, libroEditorial2, $"{calificacion2} / 5", descripcion2, libroPrecio2 }
+            };
+
+            Assert.True(detailsResena.CheckListaDeLibros(expectedResenaItems),
+                "Error: los libros reseñados no son los esperados");
+        }
     } 
 
 }
