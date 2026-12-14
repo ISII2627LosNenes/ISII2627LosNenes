@@ -2,6 +2,7 @@ using AppForSEII.UIT.Shared;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -289,5 +290,44 @@ namespace AppForSEII.UIT.CU_ComprarLibros
             Assert.True(detailCompra.CheckListOfLibros(expectedCompraItems),
                 "Error: los libros comprados no coinciden con lo esperado");
         }
+
+
+        [Fact]
+        [Trait("LevelTesting", "Funcional Testing")]
+        public void UC1_Examen()
+        {
+            
+            var createCompra = new CreateCompra_PO(_driver, _output);
+            var detailCompra = new DetailCompra_PO(_driver, _output);
+
+            InitialStepsForComprarLibros_UIT();
+            listLibros.FilterLibros(libroGenero1,"");
+            listLibros.SelectLibros(new List<string>{libroTitulo1});
+            listLibros.FilterLibros("","20");
+            listLibros.SelectLibros(new List<string>{libroTitulo4});
+            listLibros.ModifyCompraCart(libroTitulo1);
+            listLibros.FinalizarCompra();
+
+            createCompra.FillInCompraInfo("Peter", "Jackson", "Calle Alameda, 4", "677579707", "Visa", "DESC10");
+            createCompra.FillInVisaInfo("4532015112830366", "12/28");
+            createCompra.PressRealizarCompra();
+            createCompra.PressOkModalDialog();
+
+            Assert.True(detailCompra.CheckCompraDetail("Peter Jackson", "Calle Alameda, 4", "677579707", "Visa", "DESC10", DateTime.Now, "18,5 €"),
+                "Error: el detalle de la compra no coincide con lo esperado");
+
+            var expectedCompraItems = new List<string[]>
+            {
+                new string[] { libroTitulo4, libroGenero4, libroEditorial4, "1", libroPrecio4 + " €" }
+            };
+            Assert.True(detailCompra.CheckListOfLibros(expectedCompraItems),
+                "Error: los libros comprados no coinciden con lo esperado");
+
+
+        }
+
+
+
+
     }
 }
