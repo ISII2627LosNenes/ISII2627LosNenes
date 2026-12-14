@@ -4,5 +4,7 @@ WHERE titulo IN (
     'Fahrenheit 451',
     'Roma Soy Yo',
     'El Nombre del Viento',
-    'El Médico'
+    'El Médico',
+    'Dune',
+    'Patrones de Diseño'
 );

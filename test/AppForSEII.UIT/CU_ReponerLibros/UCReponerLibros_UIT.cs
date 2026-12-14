@@ -188,5 +188,32 @@ namespace AppForSEII.UIT.CU_ReponerLibros
                 "Elena Navarro Martínez", "661519200", metodoPago, DateTime.Now, precioTotalEsperado));
             Assert.True(detailsReposicion_PO.ComprobarListaLibrosRepuestos(itemsEsperados));
         }
+        [Fact]
+        [Trait("LevelTesting", "Funcional Testing")]
+        public void Examen()
+        {
+            PasosInicialesReponerLibros();
+            //1
+            selectLibros_PO.BuscarLibros("", "Erich Gamma");
+            //2
+            selectLibros_PO.AnadirLibroAlCarrito("Patrones de Diseño");
+            //3
+            selectLibros_PO.BuscarLibros("Ciencia Ficción","");
+            //4
+            selectLibros_PO.AnadirLibroAlCarrito("Dune");
+            //5
+            selectLibros_PO.EliminarLibroDelCarrito("Patrones de Diseño");
+            selectLibros_PO.ClickReponerLibros();
+            createReposicion_PO.RellenarFormularioReposicion("Elena", "Navarro", "Martínez", "967599200", "Visa");
+            createReposicion_PO.RellenarCantidadLibro("Dune", "2");
+            createReposicion_PO.PulsarReponer();
+            createReposicion_PO.ConfirmarReposicion();
+            var itemsEsperados = new List<string[]>
+            {
+                new string[] { "Dune", "Frank Herbert", "2", "12 €" }
+            };
+            Assert.True(detailsReposicion_PO.ComprobarDetalleReposicion("Elena Navarro Martínez", "967599200", "Visa", DateTime.Now, "24 €"));
+            Assert.True(detailsReposicion_PO.ComprobarListaLibrosRepuestos(itemsEsperados));
+        }
     }
 }
