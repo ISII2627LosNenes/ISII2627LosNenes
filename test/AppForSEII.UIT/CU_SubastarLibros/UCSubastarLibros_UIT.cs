@@ -292,7 +292,46 @@ namespace AppForSEII.UIT.CU_SubastarLibros
             Assert.True(detailSubasta.CheckListOfLibros(expectedSubastaItems),
                 "Error: los libros mostrados en Details no coinciden con los subastados");
         }
+        [Fact] 
+        [Trait("LevelTesting", "Funcional Testing")]
+        public void UC3_18_F1_F3_examen()
+        {
+            var createSubasta = new CreateSubasta_PO(_driver, _output);
+            var detailSubasta = new DetailSubasta_PO(_driver, _output);
+
+            InitialStepsForSubastarLibros_UIT();
+            listLibros.FilterLibros(libroTitulo1, "");
+            listLibros.SelectLibros(new List<string> { libroTitulo1 });
+            listLibros.FilterLibros("", libroEditorial2);
+            listLibros.SelectLibros(new List<string> { libroTitulo2 });
+            listLibros.ModificarCarritoSubasta(libroTitulo1);
+            listLibros.PujarLibros();
+
+            createSubasta.FillInSubastaInfo(clienteNombre, clienteApellidos, clienteTelefono, "PayPal", subastaDescripcion);
+            createSubasta.FillInPrecioPuja(libroTitulo2, precioPujaValido);
+            createSubasta.PressConfirmarPujas();
+            createSubasta.PressOkModalDialog();
+
+            var expectedSubastaItems = new List<string[]>
+            {
+                new string[] { libroTitulo2, libroAutor2 }
+            };
+
+            Assert.True(detailSubasta.CheckSubastaDetail(
+                $"{clienteNombre} {clienteApellidos}",
+                "677579707",
+                DateTime.Now,
+                subastaDescripcion,
+                precioPujaValido),
+                "Error: el resumen de la subasta en Details no coincide con lo esperado");
+
+            Assert.True(detailSubasta.CheckListOfLibros(expectedSubastaItems),
+                "Error: los libros mostrados en Details no coinciden con los subastados");
+            
+        }
 
     }
+   
+    
 }
 
