@@ -123,6 +123,11 @@ namespace AppForSEII.API.Controllers
                     ModelState.AddModelError("ReposicionItems", $"El libro con ID: {item.LibroId} tiene stock disponible, no se peude reponer.");
                     return BadRequest(new ValidationProblemDetails(ModelState));
                 }
+                else if(item.CantidadReposicion%2 == 0)
+                {
+                    ModelState.AddModelError("ReposicionItems", $"¡Error!, no se puede reponer un numero par de libros");
+                    return BadRequest(new ValidationProblemDetails(ModelState));
+                }
                 else
                 {
                     libro.Stock += item.CantidadReposicion; //Aumentamos el stock del libro que se va a reponer

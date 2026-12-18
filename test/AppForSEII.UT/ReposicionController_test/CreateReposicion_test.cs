@@ -75,8 +75,28 @@ namespace AppForSEII.UT.ReposicionController_test
             var repoSinItems = new ReposicionForCreateDTO("Título", "Elena", "Navarro", "Martínez", "967599200", "Visa", "Comentario", new List<ReposicionItemDTO>());
             var admin = new ReposicionForCreateDTO("Título", "AdminInexistente", "Navarro", "Martínez", "967599200", "Visa", "Comentario", new List<ReposicionItemDTO> { itemSinStock });
             var visa = new ReposicionForCreateDTO("Título", "Elena", "Navarro", "Martínez", "967599200", "MetodoPagoInexistente", "Comentario", new List<ReposicionItemDTO> { itemSinStock });
-            var libro = new ReposicionForCreateDTO("Título", "Elena", "Navarro", "Martínez", "967599200", "Visa", "Comentario", new List<ReposicionItemDTO> { new ReposicionItemDTO(999, "", "", 0, 15.0m) });
-
+            var libro = new ReposicionForCreateDTO("Título", "Elena", "Navarro", "Martínez", "967599200", "Visa", "Comentario", new List<ReposicionItemDTO> { new ReposicionItemDTO(999, "", "", 7, 15.0m) });
+            var cantidadMal = new ReposicionForCreateDTO("Título", "Elena", "Navarro", "Martínez", "967599200", "Visa", "Comentario", new List<ReposicionItemDTO> { new ReposicionItemDTO(1, "", "", 2, 15.0m) });            
+            /*
+            {
+  "tituloRepo": "Examen",
+  "nombreAdmin": "Elena",
+  "papellido": "Navarro",
+  "sapellido": "Martínez",
+  "telefonoAdmin": "967599200",
+  "metodoPago": "Visa",
+  "comentario": "string",
+  "reposicionItems": [
+    {
+      "libroId": 5,
+      "titulo": "Patrones de Diseño",
+      "autor": "Erich Gamma",
+      "cantidadReposicion": 3,
+      "precioReposicion": 15
+    }
+  ]
+}
+            */
             var allTest = new List<object[]>
             {
                 // Error de stock
@@ -85,7 +105,8 @@ namespace AppForSEII.UT.ReposicionController_test
                 new object[] { repoSinItems, "La reposición debe contener al menos un libro." },
                 new object[]{admin, "No se encontró un administrador con nombre: AdminInexistente"},
                 new object[]{visa, "¡Error! El método de pago 'MetodoPagoInexistente' no es válido."},
-                new object[]{libro, "No se encontró un libro con ID: 999"}
+                new object[]{libro, "No se encontró un libro con ID: 999"},
+                new object[]{cantidadMal, "¡Error!, no se puede reponer un numero par de libros"}
 
             };
             return allTest;
@@ -130,14 +151,14 @@ namespace AppForSEII.UT.ReposicionController_test
             var controller = new ReposicionController(_context, logger);
 
             var entradas = new List<ReposicionItemDTO>(){
-                new ReposicionItemDTO(1, "Dune", "Frank Herbert", 10, 15.0m)
+                new ReposicionItemDTO(1, "Dune", "Frank Herbert", 15, 15.0m)
 
             };
             var reposicionForCreate = new ReposicionForCreateDTO("Reposición Urgente", "Elena", "Navarro", "Martínez", "967599200", "Visa", "Comentario de prueba", entradas);
             //Esto es lo que esperamos que nos devuelva el sistema
             var expectedReposicionDetailDTO = new ReposicionDetailDTO(
                 1, "Reposición Urgente", "Elena", "Navarro", "Martínez", "967599200", 
-                "Dune", "Frank Herbert", 10, "Visa", fecha, 150.0m, entradas
+                "Dune", "Frank Herbert", 15, "Visa", fecha, 225.0m, entradas
             );
             //ACT
             var resultado = await controller.CreateReposicion(reposicionForCreate);
